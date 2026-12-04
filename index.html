@@ -61,92 +61,18 @@ a{color:inherit}
 
 <style>
 .hero{position:relative;min-height:max(640px,100svh);overflow:hidden;background:radial-gradient(120% 80% at 70% 15%,#1b2430 0%,#0d1116 45%,#0a0c0f 75%)}
-.layer{position:absolute;inset:0;will-change:transform}
-.layer svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.copy{position:relative;z-index:5;padding:calc(120px + env(safe-area-inset-top,0px)) max(5vw,16px) 0;max-width:1240px;margin:0 auto}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.copy{position:relative;z-index:5;pointer-events:none;padding:calc(120px + env(safe-area-inset-top,0px)) max(5vw,16px) 0;max-width:1240px;margin:0 auto}
 .copy h1{font-size:clamp(46px,6.4vw,92px);font-weight:800;max-width:13ch;line-height:.95}
-@media(min-width:761px){#carg{transform:translate(420px,250px) scale(.72)}}
 .copy h1 em{font-style:normal;color:transparent;background:linear-gradient(90deg,#fff 0%,#c9d3dc 60%,#7f8a95 100%);-webkit-background-clip:text;background-clip:text}
 .copy p{font:300 clamp(18px,1.6vw,21px)/1.5 Saira,sans-serif;color:#c3ccd4;max-width:34em;margin:22px 0 0}
-.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-.trail{stroke-dasharray:120 900;animation:trail 6s linear infinite}
-.trail:nth-child(2){animation-duration:8s;animation-delay:-3s}
-.trail:nth-child(3){animation-duration:10s;animation-delay:-6s}
-@keyframes trail{from{stroke-dashoffset:0}to{stroke-dashoffset:1020}}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px;pointer-events:auto}
 .scroll{position:absolute;left:50%;bottom:22px;z-index:5;transform:translateX(-50%);color:var(--dim);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none}
 .scroll i{width:1px;height:34px;background:linear-gradient(#fff0,#9aa5af)}
 @media(max-width:760px){.copy{padding-top:104px;padding-bottom:190px}.scroll{display:none}}
 </style>
 <section class="hero" id="top">
-  <!-- far layer: showroom floor grid and horizon glow -->
-  <div class="layer" data-depth="0.15" aria-hidden="true">
-    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
-      <defs>
-        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11161c"/><stop offset="1" stop-color="#07090b"/></linearGradient>
-        <radialGradient id="spot" cx="0.62" cy="0.62" r="0.5"><stop offset="0" stop-color="#e0202f" stop-opacity=".28"/><stop offset=".5" stop-color="#e0202f" stop-opacity=".06"/><stop offset="1" stop-color="#e0202f" stop-opacity="0"/></radialGradient>
-        <linearGradient id="hz" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6cc7ff" stop-opacity="0"/><stop offset=".5" stop-color="#cfe9ff" stop-opacity=".55"/><stop offset="1" stop-color="#6cc7ff" stop-opacity="0"/></linearGradient>
-      </defs>
-      <rect y="560" width="1600" height="340" fill="url(#floor)"/>
-      <rect width="1600" height="900" fill="url(#spot)"/>
-      <g id="grid" stroke="#9fb4c8" stroke-opacity=".08" stroke-width="1"></g>
-      <rect x="0" y="559" width="1600" height="2" fill="url(#hz)"/>
-    </svg>
-  </div>
-  <!-- light trails -->
-  <div class="layer" data-depth="0.3" aria-hidden="true">
-    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
-      <defs><linearGradient id="tr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e0202f" stop-opacity="0"/><stop offset="1" stop-color="#ff4d5b"/></linearGradient>
-      <linearGradient id="tw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfe9ff" stop-opacity="0"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>
-      <g fill="none" stroke-width="2" stroke-linecap="round">
-        <path class="trail" d="M-100 700 C 400 690, 900 705, 1700 680" stroke="url(#tr)"/>
-        <path class="trail" d="M-100 760 C 500 745, 1000 770, 1700 735" stroke="url(#tw)" stroke-opacity=".5"/>
-        <path class="trail" d="M-100 820 C 600 805, 1100 830, 1700 800" stroke="url(#tr)" stroke-opacity=".7"/>
-      </g>
-    </svg>
-  </div>
-  <!-- the car, drawn in light, with its floor reflection -->
-  <div class="layer" data-depth="0.5" role="img" aria-label="A sleek coupe in a dark showroom, outlined by a red rim light">
-    <svg id="carsvg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
-      <defs>
-        <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b333d"/><stop offset=".55" stop-color="#151a20"/><stop offset="1" stop-color="#0b0e12"/></linearGradient>
-        <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".2" stop-color="#cfe9ff" stop-opacity=".5"/><stop offset=".55" stop-color="#ff4d5b" stop-opacity=".15"/><stop offset="1" stop-color="#e0202f" stop-opacity=".95"/></linearGradient>
-        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4654"/><stop offset=".5" stop-color="#121820"/><stop offset="1" stop-color="#0b0f14"/></linearGradient>
-        <linearGradient id="beamL" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#eaf6ff" stop-opacity=".55"/><stop offset="1" stop-color="#eaf6ff" stop-opacity="0"/></linearGradient>
-        <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
-        <mask id="refl"><rect x="0" y="640" width="1600" height="260" fill="url(#fade)"/></mask>
-        <filter id="glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
-        <g id="car">
-          <path id="shell" d="M330 620 C338 588 380 566 470 556 L600 544 C690 494 770 452 900 444 L1060 442 C1150 446 1220 486 1290 532 L1380 546 C1440 554 1480 576 1490 606 L1494 622 C1494 636 1484 644 1468 644 L1356 644 A92 92 0 0 0 1172 644 L688 644 A92 92 0 0 0 504 644 L356 644 C340 644 330 636 330 620 Z" fill="url(#body)"/>
-          <path d="M640 542 C700 498 775 462 900 456 L1052 455 C1125 458 1185 496 1236 534 Z" fill="url(#glass)" stroke="#5a6877" stroke-opacity=".5"/>
-          <path d="M930 457 L922 540" stroke="#0a0d11" stroke-width="10"/>
-          <path d="M350 600 C620 584 1080 580 1480 594" fill="none" stroke="#cfe9ff" stroke-opacity=".28" stroke-width="2"/>
-          <path d="M600 600 L610 640 M1010 598 L1004 640" stroke="#05070a" stroke-width="2" opacity=".7"/>
-          <rect x="980" y="574" width="44" height="5" rx="2.5" fill="#7d8a97" opacity=".7"/>
-          <use href="#wheel" x="596" y="644"/>
-          <use href="#wheel" x="1264" y="644"/>
-        </g>
-        <g id="wheel">
-            <circle r="84" fill="#07090c"/>
-            <circle r="66" fill="#1a2028" stroke="#56626e" stroke-width="2"/>
-            <g stroke="#8b97a3" stroke-width="7" stroke-linecap="round" id="spokes"></g>
-            <circle r="16" fill="#2a323c" stroke="#9aa5af" stroke-width="2"/>
-            <path d="M-46 -24 A52 52 0 0 1 -14 -50" stroke="#e0202f" stroke-width="14" fill="none" stroke-linecap="round"/>
-          </g>
-      </defs>
-      <g id="carg">
-      <ellipse cx="910" cy="652" rx="640" ry="26" fill="#000" opacity=".7"/>
-      <g mask="url(#refl)"><use href="#car" transform="matrix(1 0 0 -1 0 1290)"/></g>
-      <use href="#car"/>
-      <use href="#shell" fill="none" stroke="url(#rim)" stroke-width="2.4"/>
-      <use href="#shell" fill="none" stroke="url(#rim)" stroke-width="10" opacity=".35" filter="url(#glow)"/>
-      <path d="M340 594 L378 584" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
-      <path d="M340 594 L378 584" stroke="#bfe6ff" stroke-width="18" stroke-linecap="round" opacity=".5" filter="url(#glow)"/>
-      <path d="M338 590 L60 540 L60 690 Z" fill="url(#beamL)" opacity=".45"/>
-      <path d="M1450 574 L1486 590" stroke="#ff2a3a" stroke-width="7" stroke-linecap="round"/>
-      <path d="M1450 574 L1486 590" stroke="#ff2a3a" stroke-width="20" stroke-linecap="round" opacity=".55" filter="url(#glow)"/>
-      </g>
-    </svg>
-  </div>
+  <canvas id="scene" aria-label="A wireframe supercar spinning on a turntable, circled by red and white light trails" role="img"></canvas>
   <div class="copy">
     <h1>Precision repair, <em>delivered to your driveway.</em></h1>
     <p>Body work, mechanical repair and maintenance, done right where your car is parked anywhere around Jacksonville. You approve every price before we start.</p>
@@ -371,27 +297,11 @@ const h=now.getHours()+now.getMinutes()/60,t=hrs[d],isOpen=t&&h>=t[0]&&h<t[1];
 const on=document.getElementById('openNow');on.textContent=isOpen?'Taking calls now until '+fmt(t[1]):'Closed now. Leave a request below.';on.style.setProperty('--dot',isOpen?'#3ddc84':'#9aa5af');
 document.getElementById('yr').textContent=now.getFullYear();
 
-// showroom floor grid (perspective lines toward a vanishing point)
-{let g='';const vx=980,vy=560;for(let i=-14;i<=14;i++)g+=`<line x1="${vx}" y1="${vy}" x2="${vx+i*170}" y2="900"/>`;for(let k=1;k<9;k++){const y=vy+Math.pow(k/8,2.2)*340;g+=`<line x1="0" y1="${y.toFixed(1)}" x2="1600" y2="${y.toFixed(1)}"/>`;}document.getElementById('grid').innerHTML=g;}
-// wheel spokes
-{let s='';for(let i=0;i<10;i++){const a=i*Math.PI/5;s+=`<line x1="${(Math.cos(a)*18).toFixed(1)}" y1="${(Math.sin(a)*18).toFixed(1)}" x2="${(Math.cos(a)*60).toFixed(1)}" y2="${(Math.sin(a)*60).toFixed(1)}"/>`;}document.getElementById('spokes').innerHTML=s;}
-
-// fit the car: whole car under the text on phones, lower-right on wider screens
-{const cs=document.getElementById('carsvg');const fit=()=>{const ph=innerWidth<761;cs.setAttribute('viewBox',ph?'300 420 1220 380':'0 0 1600 900');cs.setAttribute('preserveAspectRatio',ph?'xMidYMax meet':'xMidYMax slice')};fit();addEventListener('resize',fit);}
-
-// parallax: layers drift at different speeds on scroll, and lean toward the pointer on desktops
+// header turns solid and the headline eases away as you scroll
 {
-  const nav=document.getElementById('nav'),layers=[...document.querySelectorAll('.layer')],copy=document.querySelector('.copy');
-  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let mx=0,my=0,tx=0,ty=0,raf=0;
-  const frame=()=>{raf=0;tx+=(mx-tx)*.08;ty+=(my-ty)*.08;const y=scrollY;
-    nav.classList.toggle('solid',y>40);
-    if(!still&&y<innerHeight*1.2){layers.forEach(l=>{const k=+l.dataset.depth;l.style.transform=`translate3d(${(tx*k*-40).toFixed(2)}px,${(y*k*.45+ty*k*-14).toFixed(2)}px,0)`});copy.style.transform=`translate3d(0,${(y*.25).toFixed(2)}px,0)`;copy.style.opacity=Math.max(0,1-y/(innerHeight*.75)).toFixed(3);}
-    if(Math.abs(mx-tx)>.001||Math.abs(my-ty)>.001)raf=requestAnimationFrame(frame);};
-  const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
-  addEventListener('scroll',kick,{passive:true});
-  if(!still&&matchMedia('(pointer:fine)').matches)addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;kick()},{passive:true});
-  kick();
+  const nav=document.getElementById('nav'),copy=document.querySelector('.copy'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let raf=0;const frame=()=>{raf=0;const y=scrollY;nav.classList.toggle('solid',y>40);if(!still&&y<innerHeight*1.2){copy.style.transform=`translate3d(0,${(y*.25).toFixed(1)}px,0)`;copy.style.opacity=Math.max(0,1-y/(innerHeight*.75)).toFixed(3);}};
+  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(frame)},{passive:true});frame();
 }
 
 const p=n=>String(n).padStart(2,'0');
@@ -426,5 +336,7 @@ document.getElementById('cp').addEventListener('click',()=>{
 });
 }
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="hero3d.js?v=1"></script>
 </body>
 </html>
