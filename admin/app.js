@@ -11,12 +11,14 @@ const KINDS = ['Body', 'Mechanical', 'Regular maintenance'];
 const STATUSES = ['Estimate', 'Approved', 'Scheduled', 'In progress', 'Waiting on parts', 'Done', 'Invoiced', 'Paid', 'Canceled'];
 const ACTIVE = ['Estimate', 'Approved', 'Scheduled', 'In progress', 'Waiting on parts', 'Done'];
 const STATUS_COLOR = { 'Estimate': '#1f5fbf', 'Approved': '#b07a00', 'Scheduled': '#d99a00', 'In progress': '#e06a00', 'Waiting on parts': '#8a5a00', 'Done': '#2f7fa8', 'Invoiced': '#56606a' };
+const PS = [['Need', 'Need to order'], ['Ordered', 'Ordered'], ['Ready', 'Ready for pickup'], ['Have', 'In the van']];
 const METHODS = ['Card', 'Cash', 'Zelle', 'Cash App', 'Check', 'Other'];
 const COLS = ['customers', 'vehicles', 'jobs', 'parts', 'labor', 'requests'];
 const DEF = {
   bizName: 'Accufix Auto', legal: 'Accufix Auto LLC', phone: '(904) 555-0142', email: '', address: 'Jacksonville, FL',
   rateBody: 75, rateMech: 90, rateMaint: 90, taxRate: 7.5, taxRule: 'fl', suppliesPct: 0, suppliesCap: 0, tripFee: 49,
   terms: 'Payment is due when the work is complete. Thank you for your business.',
+  guarantee: '', fdacs: '', suppliers: "O'Reilly, AutoZone, NAPA, Advance Auto Parts, Dealer, Online",
   nextRO: 1001, nextInv: 5001, intervals: REF.INTERVALS
 };
 
@@ -86,6 +88,9 @@ function totals(j) {
   return { parts: r2(parts), labor: r2(labor), fees: r2(fees), supplies, sub, tax, total, paid, balance: r2(total - paid), cost: r2(cost), hours: r2(hours) };
 }
 const rateFor = k => { const st = S.settings, r = k === 'Body' ? st.rateBody : k === 'Regular maintenance' ? st.rateMaint : st.rateMech; return +(r ?? st.laborRate ?? 90) || 0; };
+const psOf = l => l.ps || (l.partId ? 'Have' : 'Need');
+const suppliers = () => String(S.settings.suppliers || '').split(',').map(x => x.trim()).filter(Boolean).concat('Stock on hand');
+const partsReady = j => (j.lines || []).filter(l => l.type === 'part').every(l => psOf(l) === 'Have');
 const allPayments = () => S.jobs.flatMap(j => (j.payments || []).map(p => ({ ...p, job: j })));
 const invoiced = () => S.jobs.filter(j => j.invoiceNo && j.status !== 'Canceled');
 function invStatus(j) { const t = totals(j); if (t.balance <= 0.004) return 'Paid'; if (t.paid > 0) return 'Partial'; return days(j.invoiceDate, today()) > 30 ? 'Overdue' : 'Unpaid'; }
@@ -143,7 +148,7 @@ function showLogin(msg) {
    ${msg ? `<p class="msg bad">${esc(msg)}</p>` : ''}
    <p class="small muted" style="margin-top:18px"><a href="../">Back to the website</a></p></div></div></div>`;
 }
-const NAV = [['dashboard', 'Dashboard'], ['requests', 'Requests'], ['jobs', 'Jobs'], ['schedule', 'Schedule'], ['invoices', 'Invoices'], ['customers', 'Customers'], '-', ['parts', 'Parts'], ['labor', 'Labor guide'], ['codes', 'Trouble codes'], ['reminders', 'Reminders'], ['reports', 'Reports'], ['settings', 'Settings']];
+const NAV = [['board', 'Job board'], ['dashboard', 'Dashboard'], ['requests', 'Requests'], ['jobs', 'Jobs'], ['schedule', 'Schedule'], ['invoices', 'Invoices'], ['customers', 'Customers'], '-', ['partsrun', 'Parts run'], ['parts', 'Parts'], ['labor', 'Labor guide'], ['codes', 'Trouble codes'], ['reminders', 'Reminders'], ['reports', 'Reports'], ['settings', 'Settings']];
 const SECTION = { job: 'jobs', customer: 'customers', vehicle: 'customers' };
 function boot() {
   booted = true;
@@ -157,20 +162,22 @@ function boot() {
 function navBadges() {
   const nav = $('#nav'); if (!nav) return;
   const sec = SECTION[route] || route;
-  const nReq = S.requests.filter(r => r.status === 'new').length, nRem = dueList().length;
-  nav.innerHTML = NAV.map(n => n === '-' ? '<div class="sep"></div>' : `<a href="#${n[0]}" class="${sec === n[0] ? 'on' : ''}">${n[1]}${n[0] === 'requests' && nReq ? `<b>${nReq}</b>` : ''}${n[0] === 'reminders' && nRem ? `<b>${nRem}</b>` : ''}</a>`).join('');
+  const nReq = S.requests.filter(r => r.status === 'new').length, nRem = dueList().length, nRun = runLines().filter(x => psOf(x.l) !== 'Have').length;
+  nav.innerHTML = NAV.map(n => n === '-' ? '<div class="sep"></div>' : `<a href="#${n[0]}" class="${sec === n[0] ? 'on' : ''}">${n[1]}${n[0] === 'requests' && nReq ? `<b>${nReq}</b>` : ''}${n[0] === 'reminders' && nRem ? `<b>${nRem}</b>` : ''}${n[0] === 'partsrun' && nRun ? `<b>${nRun}</b>` : ''}</a>`).join('');
 }
 function nav(r) { if (location.hash.slice(1) === r) render(); else location.hash = r; }
 function render(soft) {
   if (!booted) return;
-  let r = location.hash.slice(1) || 'dashboard';
-  if (!PAGES[r]) r = 'dashboard';
+  let r = location.hash.slice(1) || 'board';
+  if (!PAGES[r]) r = 'board';
   if (r === 'job' && !byId('jobs', cur.job)) r = 'jobs';
   if (r === 'customer' && !byId('customers', cur.customer)) r = 'customers';
   if (r === 'vehicle' && !byId('vehicles', cur.vehicle)) r = 'customers';
   const changed = r !== route; route = r;
   const y = scrollY;
   $('#main').innerHTML = PAGES[r]();
+  if (r === 'job' && ui.jobTab === 'track') fillGallery();
+  if (r === 'job' && ui.jobTab === 'over') fillThumbs();
   navBadges();
   if (changed && !soft) scrollTo(0, 0); else scrollTo(0, y);
 }
@@ -220,7 +227,7 @@ PAGES.dashboard = () => {
    <div class="kpi"><span>Collected this month</span><b>${money0(rev)}</b></div></div>
   <div class="grid g2">
    <section class="panel"><div class="ph"><h2>Next up</h2><a class="small" href="#schedule">Schedule</a></div>
-    ${upcoming.length ? `<div class="list">${upcoming.map(j => `<div class="item click" data-act="openJob" data-id="${j.id}" style="cursor:pointer"><div class="when">${j.date === t ? 'Today' : fds(j.date)}<div class="small muted" style="font:500 14px Barlow,sans-serif">${ft(j.time)}</div></div><div style="flex:1"><b>${esc(custName(j.customerId))}</b><div class="small muted">${esc(vehName(j.vehicleId))} · ${esc(j.title || '')}</div><div class="small muted">${esc(j.location || '')}</div></div><div style="text-align:right">${pill(j.status)}<div>${kindTag(j.kind)}</div></div></div>`).join('')}</div>` : empty('Nothing scheduled ahead. Set dates on jobs to see them here.')}
+    ${upcoming.length ? `<div class="list">${upcoming.map(j => `<div class="item click" data-act="openJob" data-id="${j.id}" style="cursor:pointer"><div class="when">${j.date === t ? 'Today' : fds(j.date)}<div class="small muted" style="font:500 14px Barlow,sans-serif">${ft(j.time)}</div></div><div style="flex:1"><b>${esc(custName(j.customerId))}</b><div class="small muted">${esc(vehName(j.vehicleId))} · ${esc(j.title || '')}</div><div class="small muted">${esc(j.location || '')}</div>${progBar(j)}</div><div style="text-align:right">${pill(j.status)}<div>${kindTag(j.kind)}</div></div></div>`).join('')}</div>` : empty('Nothing scheduled ahead. Set dates on jobs to see them here.')}
    </section>
    <section class="panel"><div class="ph"><h2>New requests</h2><a class="small" href="#requests">All requests</a></div>
     ${newReq.length ? `<div class="list">${newReq.slice(0, 5).map(r => `<div class="item"><div style="flex:1"><b>${esc(r.name)}</b> ${kindTag(r.kind || '')}<div class="small muted">${esc(r.vehicle || '')} · ${esc(r.service || '')}</div><div class="small">${esc(r.msg || '')}</div></div><button class="btn sm pri" data-act="convertReq" data-id="${r.id}">Make job</button></div>`).join('')}</div>` : empty('No new requests.')}
@@ -280,7 +287,7 @@ function newJob(o = {}) {
   const j = put('jobs', { no: nextNo('nextRO'), status: 'Estimate', kind: 'Mechanical', customerId: '', vehicleId: '', title: '', date: '', time: '', location: '', mileageIn: '', tech: '', complaint: '', cause: '', correction: '', codes: '', lines: [], payments: [], recs: '', notes: '', ...o });
   return j;
 }
-function openJob(id) { cur.job = id; closeDrawer(); nav('job'); }
+function openJob(id) { cur.job = id; Photos.list(id).then(() => { if (route === 'job') { const t = $('.tabs'); if (t) t.outerHTML = jobTabs(byId('jobs', id)); if (ui.jobTab === 'over') fillThumbs(); } }); const j = byId('jobs', id); ui.jobTab = 'over'; closeDrawer(); nav('job'); }
 PAGES.jobs = () => {
   const F = { 'Active': j => ACTIVE.includes(j.status), 'Estimates': j => j.status === 'Estimate', 'Invoiced': j => j.invoiceNo && invStatus(j) !== 'Paid' && j.status !== 'Canceled', 'Paid': j => j.status === 'Paid', 'All': () => true };
   const q = ui.jobQ.toLowerCase();
@@ -316,7 +323,7 @@ PAGES.job = () => {
    ${!j.approvedAt && !j.invoiceNo ? `<button class="btn dark" data-act="approve">Customer approved</button>` : ''}
    ${j.invoiceNo ? `<button class="btn pri" data-act="printDoc" data-v="Invoice">Print invoice</button>` : `<button class="btn pri" data-act="invoice">Create invoice</button>`}
    <button class="btn ghost danger" data-act="delJob">Delete job</button></div>
-  <div class="ticket"><div class="grid">
+  ${jobTabs(j)}${ui.jobTab === 'over' ? overview(j) : ui.jobTab === 'track' ? tracker(j) : `<div class="ticket"><div class="grid">
    <section class="panel"><h2>Customer and vehicle</h2><div class="form">
     <label class="f">Customer<select data-ch="jf" data-k="customerId"><option value="">Choose a customer</option>${S.customers.slice().sort((a, b) => a.name.localeCompare(b.name)).map(c => opt(c.id, c.name + (c.phone ? ' · ' + c.phone : ''), j.customerId)).join('')}</select></label>
     <label class="f">Vehicle<select data-ch="jf" data-k="vehicleId" ${j.customerId ? '' : 'disabled'}><option value="">Choose a vehicle</option>${vehs.map(v => opt(v.id, vehName(v.id) + (v.plate ? ' · ' + v.plate : ''), j.vehicleId)).join('')}</select></label>
@@ -357,14 +364,16 @@ PAGES.job = () => {
      <label class="f">Date<input name="date" type="date" value="${today()}"></label>
      <label class="f">Note<input name="note" placeholder="Last 4, check #"></label>
      <div class="full"><button class="btn dark" style="width:100%">Record payment</button></div></form></section>
-  </aside></div>`;
+  </aside></div>`}`;
 };
 function linesTable(j) {
   const L = j.lines || [];
   if (!L.length) return empty('No parts or labor yet. Add lines below or pull a common job from the labor guide.');
   return `<div class="tw"><table class="lines"><thead><tr><th>Type</th><th>Description</th><th class="n">Qty / hrs</th><th class="n">Price</th><th class="n">Total</th><th><span class="sr" style="position:absolute;left:-9999px">Remove</span></th></tr></thead><tbody>
   ${L.map((l, i) => `<tr><td><select class="ty" data-ch="jl" data-i="${i}" data-k="type">${[['labor', 'Labor'], ['part', 'Part'], ['fee', 'Fee']].map(o => opt(o[0], o[1], l.type)).join('')}</select></td>
-   <td><input data-in="jl" data-ch="jl" data-i="${i}" data-k="desc" value="${esc(l.desc)}" aria-label="Description">${l.type === 'part' ? `<div class="row" style="margin-top:4px;flex-wrap:nowrap"><input data-in="jl" data-ch="jl" data-i="${i}" data-k="partNo" value="${esc(l.partNo || '')}" placeholder="Part number" aria-label="Part number"><input class="p" type="number" step="0.01" data-in="jl" data-ch="jl" data-i="${i}" data-k="cost" value="${esc(l.cost ?? '')}" placeholder="Cost" aria-label="Your cost"></div>` : ''}${l.type === 'fee' ? `<label class="chk small" style="margin-top:4px;font-weight:500"><input type="checkbox" data-ch="jlc" data-i="${i}" data-k="tax" ${l.tax !== false ? 'checked' : ''}> Taxable</label>` : ''}</td>
+   <td><input data-in="jl" data-ch="jl" data-i="${i}" data-k="desc" value="${esc(l.desc)}" aria-label="Description">${l.type === 'part' ? `<div class="row" style="margin-top:4px;flex-wrap:nowrap"><input data-in="jl" data-ch="jl" data-i="${i}" data-k="partNo" value="${esc(l.partNo || '')}" placeholder="Part number" aria-label="Part number"><input class="p" type="number" step="0.01" data-in="jl" data-ch="jl" data-i="${i}" data-k="cost" value="${esc(l.cost ?? '')}" placeholder="Cost" aria-label="Your cost"></div>
+    <div class="row" style="margin-top:4px;flex-wrap:nowrap"><select data-ch="jl" data-i="${i}" data-k="src" aria-label="Supplier"><option value="">Supplier</option>${suppliers().map(x => opt(x, x, l.src || (l.partId ? 'Stock on hand' : ''))).join('')}</select><select data-ch="jl" data-i="${i}" data-k="ps" aria-label="Part status" class="ps-${psOf(l)}">${PS.map(o => opt(o[0], o[1], psOf(l))).join('')}</select></div>
+    <input data-in="jl" data-ch="jl" data-i="${i}" data-k="orderNo" value="${esc(l.orderNo || '')}" placeholder="Order or confirmation #" aria-label="Order number" style="margin-top:4px">` : ''}${l.type === 'fee' ? `<label class="chk small" style="margin-top:4px;font-weight:500"><input type="checkbox" data-ch="jlc" data-i="${i}" data-k="tax" ${l.tax !== false ? 'checked' : ''}> Taxable</label>` : ''}</td>
    <td class="n"><input class="q" type="number" step="0.1" inputmode="decimal" data-in="jl" data-ch="jl" data-i="${i}" data-k="qty" value="${esc(l.qty)}" aria-label="Quantity or hours"></td>
    <td class="n"><input class="p" type="number" step="0.01" inputmode="decimal" data-in="jl" data-ch="jl" data-i="${i}" data-k="price" value="${esc(l.price)}" aria-label="Price"></td>
    <td class="n tot" id="lt${i}">${money((+l.qty || 0) * (+l.price || 0))}</td>
@@ -403,7 +412,7 @@ function printDoc(j, kind) {
   const t = totals(j), st = S.settings, c = byId('customers', j.customerId) || {}, v = byId('vehicles', j.vehicleId) || {};
   const isInv = kind === 'Invoice';
   $('#print').innerHTML = `<div class="doc"><div class="hd"><div><h1 style="font-family:'Saira Condensed',sans-serif">${esc(st.bizName)}</h1><div>${esc(st.legal)}</div><div>${esc(st.address)}</div><div>${esc(st.phone)}${st.email ? ' · ' + esc(st.email) : ''}</div></div>
-   <div style="text-align:right"><h1 style="font-family:'Saira Condensed',sans-serif">${kind}</h1><div>${isInv ? 'Invoice ' + j.invoiceNo + '<br>' : ''}Repair order ${j.no}</div><div>${esc(fd(isInv ? j.invoiceDate : today()))}</div></div></div>
+   <div style="text-align:right"><h1 style="font-family:'Saira Condensed',sans-serif">${kind}</h1><div>${isInv ? 'Invoice ' + j.invoiceNo + '<br>' : ''}Repair order ${j.no}</div><div>${isInv ? esc(fd(j.invoiceDate)) : new Date(j.auth ? j.auth.at : Date.now()).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</div>${st.fdacs ? `<div>FDACS reg. ${esc(st.fdacs)}</div>` : ''}${!isInv && j.date ? `<div>Planned completion ${esc(fd(j.date))}</div>` : ''}</div></div>
    <div class="two"><div><b>Customer</b><div>${esc(c.name || '')}</div><div>${esc(c.phone || '')}</div><div>${esc(c.address || j.location || '')}</div></div>
     <div><b>Vehicle</b><div>${esc(vehName(j.vehicleId))} ${esc(v.trim || '')}</div><div>${v.vin ? 'VIN ' + esc(v.vin) : ''}</div><div>${v.plate ? 'Plate ' + esc(v.plate) : ''}${j.mileageIn ? ' · Mileage ' + Number(j.mileageIn).toLocaleString() : ''}</div></div></div>
    ${j.complaint ? `<p><b>Concern:</b> ${esc(j.complaint)}</p>` : ''}${j.cause ? `<p><b>Cause:</b> ${esc(j.cause)}</p>` : ''}${j.correction ? `<p><b>Correction:</b> ${esc(j.correction)}</p>` : ''}
@@ -411,10 +420,288 @@ function printDoc(j, kind) {
    ${(j.lines || []).map(l => `<tr><td>${esc(l.desc)}${l.partNo ? ` <span style="color:#555">#${esc(l.partNo)}</span>` : ''}</td><td class="n">${esc(l.qty)}</td><td class="n">${money(l.price)}</td><td class="n">${money((+l.qty || 0) * (+l.price || 0))}</td></tr>`).join('')}</tbody></table>
    <div class="tt" style="margin-top:12px"><div><span>Labor</span><span>${money(t.labor)}</span></div><div><span>Parts</span><span>${money(t.parts)}</span></div>${t.fees ? `<div><span>Fees</span><span>${money(t.fees)}</span></div>` : ''}${t.supplies ? `<div><span>Shop supplies</span><span>${money(t.supplies)}</span></div>` : ''}<div><span>Sales tax</span><span>${money(t.tax)}</span></div><div class="g"><span>Total</span><span>${money(t.total)}</span></div>${isInv ? `<div><span>Paid</span><span>${money(t.paid)}</span></div><div class="g"><span>Balance due</span><span>${money(t.balance)}</span></div>` : ''}</div>
    ${j.recs ? `<p><b>Recommended:</b> ${esc(j.recs)}</p>` : ''}
-   <p style="font-size:10pt;margin-top:18px">${esc(st.terms)}</p>
-   ${isInv ? '' : `<div class="sig"><div>Customer approval signature</div><div>Date</div></div>`}</div>`;
+   <p style="font-size:10pt;margin-top:18px">Labor is charged at an hourly rate. ${st.guarantee ? 'Guarantee: ' + esc(st.guarantee) : 'Guarantee: none stated.'}</p>
+   <p style="font-size:10pt">${esc(st.terms)}</p>
+   ${isInv ? '' : j.auth ? `<div style="margin-top:20px;font-size:10pt"><p>Customer choice: ${esc(j.auth.choice)}. Authorized ${money(j.auth.total)}. The shop will get approval before exceeding this estimate by $10 or 10%, whichever is greater, up to $50.</p><img src="${j.auth.sig}" alt="Signature" style="height:70px"><div style="border-top:1px solid #000;width:60%;padding-top:4px">${esc(j.auth.name)} · ${new Date(j.auth.at).toLocaleString()}</div></div>`
+     : `<p style="font-size:10pt;margin-top:16px">[ ] I request a written estimate. [ ] Do not exceed $______ without my approval. [ ] I do not request a written estimate.</p><div class="sig"><div>Customer approval signature</div><div>Date and time</div></div>`}</div>`;
   try { window.print(); } catch (e) { toast('Printing is blocked here. Use the live site.'); }
 }
+
+
+
+
+/* ---------- parts run: every part on open jobs, from need-to-order to in the van ---------- */
+function runLines() { return S.jobs.filter(j => ACTIVE.includes(j.status)).flatMap(j => (j.lines || []).filter(l => l.type === 'part').map(l => ({ j, l }))); }
+function vinLine(j) { const v = byId('vehicles', j.vehicleId) || {}; return [vehName(j.vehicleId), v.trim, v.engine].filter(Boolean).join(' ') + (v.vin ? ' · VIN ' + v.vin : ''); }
+PAGES.partsrun = () => {
+  const all = runLines(), t = today(), soon = addDays(t, 2);
+  const open = all.filter(x => psOf(x.l) !== 'Have').sort((a, b) => (a.j.date || '9999').localeCompare(b.j.date || '9999'));
+  const late = open.filter(x => x.j.date && x.j.date <= soon);
+  const grp = st => { const by = {}; open.filter(x => psOf(x.l) === st).forEach(x => { const k = x.l.src || 'No supplier picked'; (by[k] = by[k] || []).push(x); }); return by; };
+  const row = x => `<tr>${td('Job', `<a href="#job" data-act="openJob" data-id="${x.j.id}"><b>${x.j.date ? esc(fds(x.j.date)) : 'No date'}</b> · RO ${x.j.no}</a><div class="small muted">${esc(custName(x.j.customerId))}</div>`)}${td('Vehicle', `<span class="small">${esc(vinLine(x.j))}</span>`)}${td('Part', `<b>${esc(x.l.desc || 'Part')}</b>${x.l.partNo ? `<div class="small mono">${esc(x.l.partNo)}</div>` : ''}${x.l.orderNo ? `<div class="small muted">Order ${esc(x.l.orderNo)}</div>` : ''}`)}${td('Qty', esc(x.l.qty), 'n')}${td('Status', `<select data-ch="runPs" data-id="${x.j.id}|${x.l.id}" class="ps-${psOf(x.l)}" aria-label="Status">${PS.map(o => opt(o[0], o[1], psOf(x.l))).join('')}</select>`)}</tr>`;
+  const block = (title, st, hint) => { const g = grp(st), keys = Object.keys(g); return `<section class="panel" style="margin-bottom:20px"><div class="ph"><h2>${title} <span class="cnt">${keys.reduce((n, k) => n + g[k].length, 0)}</span></h2><span class="small muted">${hint}</span></div>
+   ${keys.length ? keys.map(k => `<div class="ph" style="margin:14px 0 8px"><h3>${esc(k)}</h3><button class="btn sm" data-act="copyRun" data-st="${st}" data-src="${esc(k)}">Copy list for the counter</button></div><div class="tw"><table class="stack"><thead><tr><th>Job</th><th>Vehicle</th><th>Part</th><th class="n">Qty</th><th>Status</th></tr></thead><tbody>${g[k].map(row).join('')}</tbody></table></div>`).join('') : empty('Nothing here.')}</section>`; };
+  return `<div class="top"><div><h1>Parts run</h1><p>Every part on open jobs. Order early, pick up in one trip, and mark it in the van.</p></div></div>
+  <div class="kpis"><div class="kpi${grp('Need') && Object.keys(grp('Need')).length ? ' hot' : ''}"><span>Need to order</span><b>${open.filter(x => psOf(x.l) === 'Need').length}</b></div><div class="kpi"><span>Ordered</span><b>${open.filter(x => psOf(x.l) === 'Ordered').length}</b></div><div class="kpi"><span>Ready for pickup</span><b>${open.filter(x => psOf(x.l) === 'Ready').length}</b></div><div class="kpi${late.length ? ' hot' : ''}"><span>For jobs in the next 2 days</span><b>${late.length}</b></div></div>
+  ${late.length ? `<div class="alert" style="margin-bottom:20px">${late.length} part${late.length > 1 ? 's are' : ' is'} not in the van for jobs in the next 2 days.</div>` : ''}
+  ${block('Ready for pickup', 'Ready', 'Grab these on one trip, store by store')}
+  ${block('Need to order', 'Need', 'Pick a supplier on the job ticket, order, then set Ordered')}
+  ${block('Ordered, waiting', 'Ordered', 'Set Ready when the store calls')}`;
+};
+
+/* ---------- job board (main screen) ---------- */
+function authLimit(j) { const a = j.auth; if (!a || !a.total) return null; return r2(+a.total + Math.min(Math.max(10, a.total * 0.1), 50)); }
+function overAuth(j) { const lim = authLimit(j); return lim !== null && totals(j).total > lim + 0.004 ? lim : 0; }
+function card(j) {
+  const t = totals(j), pr = progress(j), v = byId('vehicles', j.vehicleId);
+  const owed = j.invoiceNo && t.balance > 0;
+  return `<button class="jc k-${slug(j.kind)}" data-act="openJob" data-id="${j.id}">
+   <span class="jc-top"><span class="jc-when">${j.date ? (j.date === today() ? 'Today' : fds(j.date)) + (j.time ? ' · ' + ft(j.time) : '') : 'No date'}</span>${pill(j.status)}</span>
+   <span class="jc-name">${esc(custName(j.customerId))}</span>
+   <span class="jc-veh">${esc(vehName(j.vehicleId))}${v && v.plate ? ' · ' + esc(v.plate) : ''}</span>
+   <span class="jc-title">${kindTag(j.kind)} ${esc(j.title || '')}</span>
+   ${j.location ? `<span class="jc-loc">${esc(j.location)}</span>` : ''}
+   ${ACTIVE.includes(j.status) ? `<span class="prog"><i style="width:${(pr.done / pr.total * 100).toFixed(0)}%"></i></span><span class="jc-meta">${pr.done} of ${pr.total} steps</span>` : ''}
+   <span class="jc-foot"><span>${j.auth ? '✓ Signed' : j.approvedAt ? '✓ Approved' : '<span class="warn">Not approved</span>'}${overAuth(j) ? ' · <span class="warn">Over estimate</span>' : ''}${ACTIVE.includes(j.status) && !partsReady(j) ? ' · <span class="warn">Parts needed</span>' : ''}</span><b>${owed ? 'Owes ' + money(t.balance) : money(t.total)}</b></span></button>`;
+}
+PAGES.board = () => {
+  const t = today(), act = S.jobs.filter(j => ACTIVE.includes(j.status));
+  const byTime = (a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99'));
+  const G = [
+    ['Today', act.filter(j => j.date === t || (j.date && j.date < t)).sort(byTime), 'Nothing on the schedule today.'],
+    ['Coming up', act.filter(j => j.date > t).sort(byTime), 'Nothing scheduled ahead.'],
+    ['Needs a date', act.filter(j => !j.date).sort((a, b) => (b.no || 0) - (a.no || 0)), ''],
+    ['Waiting on payment', invoiced().filter(j => invStatus(j) !== 'Paid').sort((a, b) => (a.invoiceNo || 0) - (b.invoiceNo || 0)), '']
+  ];
+  const nReq = S.requests.filter(r => r.status === 'new').length;
+  return `<div class="top"><div><h1>Job board</h1><p>Tap a job to see its notes, progress, invoice and signed estimate.</p></div>
+   <div class="row">${nReq ? `<a class="btn" href="#requests">${nReq} new request${nReq > 1 ? 's' : ''}</a>` : ''}<button class="btn pri" data-act="newJob">New job</button></div></div>
+  ${G.filter(g => g[1].length || g[2]).map(g => `<section class="bsec"><h2>${g[0]} <span class="cnt">${g[1].length}</span></h2>${g[1].length ? `<div class="cards">${g[1].map(card).join('')}</div>` : empty(g[2])}</section>`).join('')}`;
+};
+
+/* ---------- job overview ---------- */
+function overview(j) {
+  const t = totals(j), st = S.settings, c = byId('customers', j.customerId) || {}, v = byId('vehicles', j.vehicleId) || {};
+  const P = phasesFor(j), pr = progress(j), next = P.flatMap(p => p.steps.map(s => ({ ...s, ph: p.name }))).filter(s => !s.done).slice(0, 4);
+  const codes = parseCodes(j.codes), addr = j.location || c.address || '', over = overAuth(j);
+  const maps = addr ? 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(addr) : '';
+  const note = (label, val) => val ? `<div class="nt"><b>${label}</b><p>${esc(val)}</p></div>` : '';
+  return `<div class="ov">
+  ${over ? `<div class="alert">The total is ${money(t.total)}, over the ${money(j.auth.total)} the customer signed for. Florida law requires their OK before going past ${money(over)}. Call or text them, then get a new signature.</div>` : ''}
+  <section class="panel ov-prog"><div class="ph"><h2>Progress</h2><button class="btn sm" data-act="jobTab" data-v="track">Open tracker</button></div>
+   <div class="row" style="justify-content:space-between"><span><b style="font-size:22px">${pr.done} of ${pr.total}</b> steps done</span>${pill(j.status)}</div>
+   <div class="prog big"><i style="width:${(pr.done / pr.total * 100).toFixed(1)}%"></i></div>
+   ${next.length ? `<p class="small muted" style="margin:14px 0 4px">Next up</p><ul class="steps">${next.map(s => `<li><label><input type="checkbox" data-ch="step" data-id="${esc(s.id)}" ${s.auto ? 'disabled' : ''}><span>${esc(s.label)} <em class="muted small">· ${esc(s.ph)}</em></span></label></li>`).join('')}</ul>` : '<p>Every step is done.</p>'}</section>
+  <section class="panel"><h2>Customer</h2><p class="big-name">${esc(c.name || 'No customer yet')}</p>
+   ${c.phone ? `<div class="row"><a class="btn dark" href="tel:${digits(c.phone)}">Call ${esc(c.phone)}</a><a class="btn" href="sms:${digits(c.phone)}">Text</a></div>` : ''}
+   ${addr ? `<p style="margin:12px 0 6px">${esc(addr)}</p><a class="btn" href="${esc(maps)}" target="_blank" rel="noopener">Directions</a>` : ''}
+   ${c.notes ? `<p class="small muted">${esc(c.notes)}</p>` : ''}</section>
+  <section class="panel"><div class="ph"><h2>Vehicle</h2>${j.vehicleId ? `<button class="btn sm ghost" data-act="openVeh" data-id="${j.vehicleId}">Vehicle page</button>` : ''}</div>
+   <p class="big-name">${esc(vehName(j.vehicleId))} <span class="muted" style="font-size:16px">${esc(v.trim || '')}</span></p>
+   <table><tbody>${[['Plate', v.plate], ['VIN', v.vin], ['Engine', v.engine], ['Mileage in', j.mileageIn ? Number(j.mileageIn).toLocaleString() : ''], ['Color', v.color]].filter(r => r[1]).map(r => `<tr><th>${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('') || '<tr><td class="muted">No details yet.</td></tr>'}</tbody></table></section>
+  <section class="panel ov-notes"><div class="ph"><h2>Notes</h2><button class="btn sm ghost" data-act="jobTab" data-v="ticket">Edit</button></div>
+   ${note('Concern', j.complaint)}
+   ${codes.length ? `<div class="nt"><b>Trouble codes</b>${codes.map(cd => { const d = dtc(cd); return `<p><span class="mono">${cd}</span> ${d ? esc(d[1]) : 'Manufacturer-specific'}</p>`; }).join('')}</div>` : ''}
+   ${note('Cause', j.cause)}${note('Correction', j.correction)}${note('Internal notes', j.notes)}${note('Recommendations', j.recs)}
+   ${!j.complaint && !j.cause && !j.notes && !codes.length ? '<p class="muted">No notes yet.</p>' : ''}</section>
+  <section class="panel"><div class="ph"><h2>${j.invoiceNo ? 'Invoice ' + j.invoiceNo : 'Estimate'}</h2>${pill(j.invoiceNo ? invStatus(j) : j.status === 'Canceled' ? 'Canceled' : 'Estimate')}</div>
+   <div class="money"><div><span>Total</span><b>${money(t.total)}</b></div><div><span>Paid</span><b>${money(t.paid)}</b></div><div><span>Balance</span><b class="${t.balance > 0 ? 'owe' : 'ok'}">${money(t.balance)}</b></div></div>
+   <p class="small muted">${(j.lines || []).length} line${(j.lines || []).length === 1 ? '' : 's'} · labor ${t.hours} hr · parts ${money(t.parts)}</p>
+   <div class="row"><button class="btn sm" data-act="printDoc" data-v="${j.invoiceNo ? 'Invoice' : 'Estimate'}">Print ${j.invoiceNo ? 'invoice' : 'estimate'}</button><button class="btn sm" data-act="textJob">Copy for text</button><button class="btn sm ${j.invoiceNo ? '' : 'pri'}" data-act="jobTab" data-v="ticket">${j.invoiceNo ? 'Record payment' : 'Edit lines'}</button></div></section>
+  <section class="panel"><div class="ph"><h2>Signed estimate</h2>${j.auth ? pill('Signed') : ''}</div>
+   ${j.auth ? `<img class="sig" src="${j.auth.sig}" alt="Signature of ${esc(j.auth.name)}"><p style="margin:6px 0"><b>${esc(j.auth.name)}</b> approved ${money(j.auth.total)}</p><p class="small muted">${new Date(j.auth.at).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })} · ${esc(j.auth.choice || '')}</p>
+    <div class="row"><button class="btn sm" data-act="printDoc" data-v="Estimate">View signed estimate</button><button class="btn sm ghost" data-act="sign">Sign again</button></div>`
+    : `<p class="muted" style="margin-top:0">Hand the phone to the customer to review the estimate and sign before work starts.</p><button class="btn pri big" data-act="sign" ${(j.lines || []).length ? '' : 'disabled'}>Get customer signature</button>${(j.lines || []).length ? '' : '<p class="small muted">Add parts and labor first.</p>'}`}</section>
+  <section class="panel ov-photos"><div class="ph"><h2>Photos</h2><button class="btn sm" data-act="jobTab" data-v="track">All photos</button></div><div id="thumbs" class="thumbs"><p class="muted small">Loading…</p></div>
+   <label class="btn sm cam" style="margin-top:10px">Take a photo<input type="file" accept="image/*" capture="environment" multiple data-ch="photo" hidden></label></section>
+  </div>`;
+}
+async function fillThumbs() {
+  const j = byId('jobs', cur.job); if (!j || !$('#thumbs')) return;
+  const a = await Photos.list(j.id), el = $('#thumbs'); if (!el) return;
+  el.innerHTML = a.length ? a.slice(-6).reverse().map(p => `<button class="thumb" data-act="viewPhoto" data-id="${p.id}" title="${esc(p.note || '')}"><img src="${p.thumb || p.data}" alt="${esc(p.note || 'Job photo')}"></button>`).join('') : '<p class="muted small">No photos yet.</p>';
+}
+
+/* ---------- signature / repair authorization (Florida Motor Vehicle Repair Act) ---------- */
+function signForm(j) {
+  const t = totals(j), st = S.settings, c = byId('customers', j.customerId) || {};
+  drawer('Repair estimate and authorization', `<div class="signdoc">
+   <p><b>${esc(st.bizName)}</b> · ${esc(st.phone)}${st.fdacs ? ' · FDACS reg. ' + esc(st.fdacs) : ''}</p>
+   <p>${esc(vehName(j.vehicleId))} · RO ${j.no}${j.date ? ' · Planned for ' + esc(fd(j.date)) : ''}</p>
+   <div class="tw"><table><tbody>${(j.lines || []).map(l => `<tr><td>${esc(l.desc)}</td><td class="n">${money((+l.qty || 0) * (+l.price || 0))}</td></tr>`).join('')}<tr><td>Sales tax</td><td class="n">${money(t.tax)}</td></tr><tr><th>Estimated total</th><th class="n" style="font-size:18px;color:var(--ink)">${money(t.total)}</th></tr></tbody></table></div>
+   <p class="small">Labor is charged at an hourly rate. ${st.guarantee ? 'Guarantee: ' + esc(st.guarantee) : ''}</p>
+   <form data-form="sign" class="form">
+    <fieldset class="full"><legend class="small" style="font-weight:600">Please choose one</legend>
+     <label class="chk"><input type="radio" name="choice" value="I request a written estimate" checked> I request a written estimate.</label>
+     <label class="chk" style="margin-top:6px"><input type="radio" name="choice" value="Notify me before costs exceed the amount below"> Don't do work over $<input name="cap" type="number" inputmode="decimal" style="width:110px;min-height:36px" aria-label="Amount"> without my OK.</label>
+     <label class="chk" style="margin-top:6px"><input type="radio" name="choice" value="I do not request a written estimate"> I do not request a written estimate.</label></fieldset>
+    <p class="small full" style="margin:0">I authorize ${esc(st.bizName)} to do the work above. The shop will contact me for approval before charging more than this estimate by $10 or 10%, whichever is greater, up to $50.</p>
+    <label class="f full">Customer name<input name="name" value="${esc(c.name || '')}" required autocomplete="off"></label>
+    <div class="full"><div class="padwrap"><canvas id="pad" aria-label="Sign here with your finger"></canvas><span class="padhint">Sign here</span></div>
+     <div class="row" style="margin-top:8px;justify-content:space-between"><button type="button" class="btn sm ghost" data-act="clearPad">Clear</button><span class="small muted">${new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</span></div></div>
+    <div class="full"><button class="btn pri big">Sign and approve ${money(t.total)}</button></div></form></div>`);
+  setTimeout(initPad, 40);
+}
+let pad = { ink: false };
+function initPad() {
+  const c = $('#pad'); if (!c) return; const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  c.width = r.width * dpr; c.height = r.height * dpr; const x = c.getContext('2d'); x.scale(dpr, dpr); x.lineWidth = 2.4; x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#111';
+  pad = { ink: false, c, x }; let down = false, last = null;
+  const pt = e => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  c.addEventListener('pointerdown', e => { down = true; last = pt(e); c.setPointerCapture(e.pointerId); $('.padhint')?.remove(); e.preventDefault(); });
+  c.addEventListener('pointermove', e => { if (!down) return; const p = pt(e); x.beginPath(); x.moveTo(last[0], last[1]); x.lineTo(p[0], p[1]); x.stroke(); last = p; pad.ink = true; e.preventDefault(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => c.addEventListener(n, () => { down = false; }));
+}
+function sigData() { const c = pad.c, o = document.createElement('canvas'); o.width = 600; o.height = Math.round(600 * c.height / c.width); const x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); x.drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/png'); }
+
+/* ---------- work tracker (phases adjust to the job) ---------- */
+function phasesFor(j) {
+  const L = j.lines || [], has = t => L.some(l => l.type === t), tr = j.track || {};
+  const codes = parseCodes(j.codes).length > 0, diag = L.some(l => /diagnos/i.test(l.desc || ''));
+  const labor = L.filter(l => l.type === 'labor' && l.desc && !/diagnos/i.test(l.desc));
+  const work = labor.length ? labor.map(l => ({ id: 'w-' + l.id, label: l.desc })) : [{ id: 'w-main', label: j.title ? 'Do the work: ' + j.title : 'Do the work on the ticket' }];
+  const P = [];
+  P.push({ name: 'Prep', steps: [
+    { id: 'p-approve', label: 'Customer approved the estimate', auto: !!j.approvedAt },
+    { id: 'p-confirm', label: 'Confirmed the time and address with the customer' },
+    has('part') && { id: 'p-parts', label: 'All parts picked up and in the van', auto: partsReady(j) },
+    { id: 'p-load', label: 'Tools and parts loaded in the van' }] });
+  P.push({ name: 'On site', steps: [
+    { id: 's-arrive', label: 'Arrived on site' },
+    { id: 's-before', label: 'Before photos, including any existing damage', photo: 1 },
+    { id: 's-miles', label: 'Mileage recorded', auto: !!j.mileageIn },
+    { id: 's-concern', label: 'Went over the concern with the customer' }] });
+  if (j.kind === 'Body') {
+    P.push({ name: 'Assess', steps: [
+      { id: 'b-close', label: 'Close-up photos of the damage', photo: 1 },
+      { id: 'b-paint', label: 'Paint code confirmed (door jamb sticker)' },
+      { id: 'b-scope', label: 'Repair area and finish agreed with the customer' }] });
+    P.push({ name: 'Prep work', steps: [
+      { id: 'b-clean', label: 'Area washed and degreased' },
+      { id: 'b-mask', label: 'Masked and protected the surrounding panels' },
+      { id: 'b-remove', label: 'Trim, lights or parts removed and photographed', photo: 1 }] });
+    P.push({ name: 'Repair', steps: work });
+    P.push({ name: 'Finish', steps: [
+      { id: 'f-prime', label: 'Filled, sanded and primed' },
+      { id: 'f-paint', label: 'Painted, blended and clear coated' },
+      { id: 'f-cure', label: 'Cured' },
+      { id: 'f-polish', label: 'Buffed and polished' },
+      { id: 'f-trim', label: 'Trim and parts put back on' }] });
+  } else if (j.kind === 'Regular maintenance') {
+    P.push({ name: 'Service', steps: work });
+    P.push({ name: 'Inspect', steps: [
+      { id: 'm-fluids', label: 'Fluids checked and topped off' },
+      { id: 'm-tires', label: 'Tire pressure set, tread checked' },
+      { id: 'm-brakes', label: 'Brakes looked over' },
+      { id: 'm-belts', label: 'Belts and hoses looked over' },
+      { id: 'm-lights', label: 'Lights and wipers checked' },
+      { id: 'm-battery', label: 'Battery tested' },
+      { id: 'm-reset', label: 'Maintenance light reset' }] });
+  } else {
+    P.push({ name: 'Diagnose', steps: [
+      (codes || diag) && { id: 'd-scan', label: 'Scanned and wrote down the codes and freeze-frame' },
+      { id: 'd-test', label: 'Tested and found the cause', auto: !!j.cause },
+      { id: 'd-update', label: 'Any price change approved by the customer' }] });
+    P.push({ name: 'Repair', steps: work.concat([{ id: 'r-photos', label: 'Photos of parts and where they go before taking things apart', photo: 1 }]) });
+    P.push({ name: 'Verify', steps: [
+      codes && { id: 'v-clear', label: 'Cleared codes and confirmed they stay off' },
+      { id: 'v-test', label: 'Test drive or check the fix works' },
+      { id: 'v-leaks', label: 'No leaks, loose parts or tools left behind' }] });
+  }
+  P.push({ name: 'Wrap up', steps: [
+    { id: 'z-clean', label: 'Work area cleaned up' },
+    { id: 'z-after', label: 'After photos', photo: 1 },
+    { id: 'z-review', label: 'Walked the customer through the work' },
+    { id: 'z-recs', label: 'Recommendations written down for next time', auto: !!j.recs },
+    { id: 'z-paid', label: 'Invoiced and paid', auto: j.status === 'Paid' }] });
+  (j.extraSteps || []).forEach(e => { const ph = P.find(p => p.name === e.phase) || P[P.length - 1]; ph.steps.push({ id: e.id, label: e.label, extra: 1 }); });
+  P.forEach(p => { p.steps = p.steps.filter(Boolean).map(s => ({ ...s, done: !!s.auto || !!tr[s.id], at: tr[s.id]?.at })); p.done = p.steps.every(s => s.done); });
+  return P;
+}
+function progress(j) { const st = phasesFor(j).flatMap(p => p.steps); return { done: st.filter(s => s.done).length, total: st.length }; }
+function progBar(j) { if (!ACTIVE.includes(j.status)) return ''; const p = progress(j); return `<div class="prog" title="${p.done} of ${p.total} steps"><i style="width:${(p.done / p.total * 100).toFixed(0)}%"></i></div><div class="small muted">${p.done} of ${p.total} steps</div>`; }
+function jobTabs(j) {
+  const p = progress(j), n = (Photos.cache[j.id] || []).length;
+  const tb = (v, label) => `<button role="tab" aria-selected="${ui.jobTab === v}" class="${ui.jobTab === v ? 'on' : ''}" data-act="jobTab" data-v="${v}">${label}</button>`;
+  return `<div class="tabs" role="tablist">${tb('over', 'Overview')}${tb('track', `Work tracker <span class="cnt">${p.done}/${p.total}</span>${n ? ` · Photos <span class="cnt">${n}</span>` : ''}`)}${tb('ticket', 'Ticket and billing')}</div>`;
+}
+function tracker(j) {
+  const P = phasesFor(j), cur = P.findIndex(p => !p.done), all = P.flatMap(p => p.steps), done = all.filter(s => s.done).length;
+  return `<div class="trk">
+  <section class="panel stepper-wrap"><div class="ph"><h2>${done === all.length ? 'All steps done' : 'Now: ' + esc(P[cur].name)}</h2><span class="small muted">${done} of ${all.length} steps · ${esc(j.kind)} job</span></div>
+   <ol class="stepper">${P.map((p, i) => `<li class="${p.done ? 'done' : i === cur ? 'now' : ''}"><a href="#job" data-act="toPhase" data-v="${i}"><span class="dot">${p.done ? '✓' : i + 1}</span><span class="nm">${esc(p.name)}</span><span class="ct">${p.steps.filter(s => s.done).length}/${p.steps.length}</span></a></li>`).join('')}</ol>
+   <div class="prog big"><i style="width:${(done / all.length * 100).toFixed(1)}%"></i></div></section>
+  <div class="trk-cols"><div class="grid">${P.map((p, i) => `<section class="panel phase${i === cur ? ' now' : ''}" id="ph${i}"><div class="ph"><h3><span class="num">${i + 1}</span>${esc(p.name)}</h3>${p.done ? pill('Done') : i === cur ? '<span class="pill p-In-progress">Now</span>' : ''}</div>
+    <ul class="steps">${p.steps.map(s => `<li class="${s.done ? 'is-done' : ''}"><label><input type="checkbox" data-ch="step" data-id="${esc(s.id)}" ${s.done ? 'checked' : ''} ${s.auto ? 'disabled' : ''}><span>${esc(s.label)}${s.auto ? ' <em class="muted small">(automatic)</em>' : ''}${s.at ? `<em class="muted small"> · ${new Date(s.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</em>` : ''}</span></label>
+     ${s.photo ? `<label class="btn sm ghost cam">Photo<input type="file" accept="image/*" capture="environment" multiple data-ch="photo" data-phase="${esc(p.name)}" hidden></label>` : ''}${s.extra ? `<button class="btn sm ghost danger" data-act="rmStep" data-id="${esc(s.id)}" aria-label="Remove step">×</button>` : ''}</li>`).join('')}</ul>
+    <form data-form="addStep" data-phase="${esc(p.name)}" class="addstep"><input name="label" placeholder="Add a step to ${esc(p.name.toLowerCase())}" aria-label="New step"><button class="btn sm">Add</button></form></section>`).join('')}
+  </div>
+  <aside><section class="panel photos-panel"><div class="ph"><h2>Photos and notes</h2></div>
+   <p class="small muted" style="margin-top:0">Snap parts as they come off, damage, receipts or anything to remember. Add a note so you know where it goes.</p>
+   <div class="form"><label class="f">Phase<select id="phPhase">${P.map((p, i) => opt(p.name, p.name, P[Math.max(cur, 0)]?.name)).join('')}</select></label>
+    <label class="btn pri cam big" style="align-self:end">Take or add photos<input type="file" accept="image/*" capture="environment" multiple data-ch="photo" hidden></label></div>
+   <div id="gallery" class="gallery"><p class="muted small">Loading photos…</p></div></section></aside></div></div>`;
+}
+
+/* ---------- photos: Firestore 'photos' collection when live, this browser's IndexedDB in demo ---------- */
+let idbP;
+function idb() { return idbP || (idbP = new Promise((res, rej) => { const r = indexedDB.open('accufix-photos', 1); r.onupgradeneeded = () => { const s = r.result.createObjectStore('photos', { keyPath: 'id' }); s.createIndex('jobId', 'jobId'); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); }
+const idbReq = (mode, fn) => idb().then(d => new Promise((res, rej) => { const t = d.transaction('photos', mode), q = fn(t.objectStore('photos')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }));
+const Photos = {
+  cache: {}, mem: false,
+  async list(jobId) {
+    if (this.cache[jobId]) return this.cache[jobId];
+    let a = [];
+    try { a = db ? (await db.collection('photos').where('jobId', '==', jobId).get()).docs.map(d => ({ ...d.data(), id: d.id })) : await idbReq('readonly', s => s.index('jobId').getAll(jobId)) || []; }
+    catch (e) { this.mem = true; }
+    a.sort((x, y) => (x.created || 0) - (y.created || 0));
+    return (this.cache[jobId] = a);
+  },
+  async put(p) {
+    const a = this.cache[p.jobId] = this.cache[p.jobId] || [], i = a.findIndex(x => x.id === p.id); if (i < 0) a.push(p); else a[i] = p;
+    try { if (db) await db.collection('photos').doc(p.id).set(p); else if (!this.mem) await idbReq('readwrite', s => s.put(p)); }
+    catch (e) { if (db) fail(e); else { this.mem = true; toast('Photos will be kept until this page is closed.'); } }
+  },
+  async del(p) {
+    this.cache[p.jobId] = (this.cache[p.jobId] || []).filter(x => x.id !== p.id);
+    try { if (db) await db.collection('photos').doc(p.id).delete(); else if (!this.mem) await idbReq('readwrite', s => s.delete(p.id)); } catch (e) { fail(e); }
+  },
+  async dropJob(jobId) { (await this.list(jobId)).slice().forEach(p => this.del(p)); }
+};
+function shrink(file, max, q) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', q)); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Could not read that image')); };
+    img.src = url;
+  });
+}
+async function addPhotos(files, phase) {
+  const j = byId('jobs', cur.job); if (!j || !files.length) return;
+  toast(`Saving ${files.length} photo${files.length > 1 ? 's' : ''}…`);
+  for (const f of files) {
+    try {
+      let data = await shrink(f, 1400, 0.72); if (data.length > 850000) data = await shrink(f, 1000, 0.6);
+      const thumb = await shrink(f, 360, 0.6);
+      await Photos.put({ id: uid(), jobId: j.id, phase: phase || '', note: '', data, thumb, created: Date.now(), by: user ? user.email : 'demo' });
+    } catch (e) { toast(e.message); }
+  }
+  ui.jobTab = 'track'; render(true); toast('Photo saved. Add a note so you know where it goes.');
+  setTimeout(() => { const n = document.querySelectorAll('#gallery textarea'); if (n.length) n[n.length - 1].focus(); }, 300);
+}
+async function fillGallery() {
+  const j = byId('jobs', cur.job), g = $('#gallery'); if (!j || !g) return;
+  const a = await Photos.list(j.id); if (!$('#gallery')) return;
+  const phases = phasesFor(j).map(p => p.name);
+  if (!a.length) { $('#gallery').innerHTML = empty('No photos yet. Take one before you start, and of each part as it comes off.'); return; }
+  const groups = phases.concat('').map(ph => [ph, a.filter(p => (p.phase || '') === ph || (ph === '' && !phases.includes(p.phase)))]).filter(x => x[1].length);
+  $('#gallery').innerHTML = groups.map(([ph, list]) => `<h3 class="gh">${esc(ph || 'Other')}</h3><div class="gal">${list.map(p => `<figure class="pc"><button class="thumb" data-act="viewPhoto" data-id="${p.id}" aria-label="View photo"><img src="${p.thumb || p.data}" alt="${esc(p.note || 'Job photo')}" loading="lazy"></button>
+     <figcaption><textarea data-ch="photoNote" data-id="${p.id}" placeholder="Where does it go? Notes, part number, price">${esc(p.note)}</textarea>
+     <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><select data-ch="photoPhase" data-id="${p.id}" aria-label="Phase">${phases.map(x => opt(x, x, p.phase)).join('')}${phases.includes(p.phase) ? '' : opt(p.phase || '', 'Other', p.phase || '')}</select><button class="btn sm ghost danger" data-act="delPhoto" data-id="${p.id}">Delete</button></div>
+     <div class="small muted">${new Date(p.created).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</div></figcaption></figure>`).join('')}</div>`).join('');
+  const tb = $('.tabs'); if (tb) tb.outerHTML = jobTabs(j);
+}
+const photoById = id => (Photos.cache[cur.job] || []).find(p => p.id === id);
 
 /* ---------- invoices ---------- */
 PAGES.invoices = () => {
@@ -438,7 +725,7 @@ PAGES.schedule = () => {
   const unsched = S.jobs.filter(j => ACTIVE.includes(j.status) && !j.date);
   return `<div class="top"><div><h1>Schedule</h1><p>Week of ${fd(wk[0])}</p></div><div class="row"><button class="btn" data-act="week" data-v="-1">Previous</button><button class="btn" data-act="week" data-v="0">This week</button><button class="btn" data-act="week" data-v="1">Next</button><button class="btn pri" data-act="newJob">New job</button></div></div>
   <div class="week">${wk.map(d => { const js = S.jobs.filter(j => j.date === d && j.status !== 'Canceled').sort((a, b) => (a.time || '99').localeCompare(b.time || '99')); return `<div class="day${d === t ? ' today' : ''}"><h3><span>${pd(d).toLocaleDateString('en-US', { weekday: 'short' })}</span><span>${pd(d).getDate()}</span></h3>
-   ${js.map(j => `<div class="ev k-${slug(j.kind)}" data-act="openJob" data-id="${j.id}"><b>${ft(j.time) || 'Any time'}</b>${esc(custName(j.customerId))}<div class="muted">${esc(vehName(j.vehicleId))}</div><div class="muted">${esc(j.title || j.kind)}</div><div class="muted">${esc(j.location || '')}</div></div>`).join('')}</div>`; }).join('')}</div>
+   ${js.map(j => `<div class="ev k-${slug(j.kind)}" data-act="openJob" data-id="${j.id}"><b>${ft(j.time) || 'Any time'}</b>${esc(custName(j.customerId))}<div class="muted">${esc(vehName(j.vehicleId))}</div><div class="muted">${esc(j.title || j.kind)}</div><div class="muted">${esc(j.location || '')}</div>${progBar(j)}</div>`).join('')}</div>`; }).join('')}</div>
   <section class="panel" style="margin-top:20px"><h2>Not scheduled yet</h2>${unsched.length ? jobTable(unsched) : empty('Every open job has a date.')}</section>`;
 };
 
@@ -632,6 +919,8 @@ PAGES.settings = () => {
   <div class="grid g2">
    <section class="panel"><h2>Business (prints on estimates and invoices)</h2><form data-form="settings" class="form">
     ${field('bizName', 'Business name', s.bizName)}${field('legal', 'Legal name', s.legal)}${field('phone', 'Phone', s.phone)}${field('email', 'Email', s.email)}${field('address', 'Address', s.address, 'text', 'full')}
+    ${field('fdacs', 'FDACS motor vehicle repair registration #', s.fdacs, 'text', 'full')}${field('suppliers', 'Parts suppliers, separated by commas', s.suppliers, 'text', 'full')}
+    ${area('guarantee', 'Guarantee (what is guaranteed, for how long and how many miles; prints on estimates)', s.guarantee)}
     ${area('terms', 'Invoice terms and footer', s.terms)}<div class="full"><button class="btn pri">Save</button></div></form></section>
    <section class="panel"><h2>Rates, tax and numbering</h2><form data-form="settings" class="form">
     ${field('rateBody', 'Body labor per hour', s.rateBody, 'number', 'step="0.01"')}${field('rateMech', 'Mechanical labor per hour', s.rateMech, 'number', 'step="0.01"')}${field('rateMaint', 'Maintenance labor per hour', s.rateMaint, 'number', 'step="0.01"')}${field('tripFee', 'Service call fee', s.tripFee, 'number', 'step="0.01"')}
@@ -655,7 +944,7 @@ PAGES.settings = () => {
 
 /* ================= ACTIONS ================= */
 const A = {
-  demo() { demo = true; if (!loadLocal()) { seed(); saveLocal(); } if (!location.hash) location.hash = 'dashboard'; boot(); },
+  demo() { demo = true; if (!loadLocal()) { seed(); saveLocal(); } if (!location.hash) location.hash = 'board'; boot(); },
   google() { firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => showLogin(e.message)); },
   async signout() { if (db || user) { await firebase.auth().signOut(); } else { booted = false; showLogin(); } },
   close: closeDrawer, dimclose(el, e) { if (e.target === el) closeDrawer(); },
@@ -697,9 +986,21 @@ const A = {
     const v = byId('vehicles', j.vehicleId); if (v && +j.mileageIn > (+v.mileage || 0)) { v.mileage = +j.mileageIn; put('vehicles', v); }
     j.status = totals(j).balance <= 0 ? 'Paid' : 'Invoiced'; saveJob(j, true); toast('Invoice ' + j.invoiceNo + ' created');
   },
+  jobTab(el) { ui.jobTab = el.dataset.v; render(true); scrollTo(0, 0); },
+  sign() { signForm(byId('jobs', cur.job)); },
+  copyRun(el) {
+    const st = el.dataset.st, src = el.dataset.src, list = runLines().filter(x => psOf(x.l) === st && (x.l.src || 'No supplier picked') === src);
+    const byJob = {}; list.forEach(x => { (byJob[x.j.id] = byJob[x.j.id] || { j: x.j, ls: [] }).ls.push(x.l); });
+    copy(`${S.settings.bizName} parts ${st === 'Ready' ? 'pickup' : 'order'} for ${src}\n` + Object.values(byJob).map(g => `\n${vinLine(g.j)}\n` + g.ls.map(l => `- ${l.qty} x ${l.desc}${l.partNo ? ' (#' + l.partNo + ')' : ''}${l.orderNo ? ' order ' + l.orderNo : ''}`).join('\n')).join('\n'));
+  },
+  clearPad() { if (pad.c) { pad.x.clearRect(0, 0, pad.c.width, pad.c.height); pad.ink = false; } },
+  toPhase(el) { const s = $('#ph' + el.dataset.v); if (s) s.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); },
+  rmStep(el) { const j = byId('jobs', cur.job); j.extraSteps = (j.extraSteps || []).filter(e => e.id !== el.dataset.id); if (j.track) delete j.track[el.dataset.id]; saveJob(j, true); },
+  viewPhoto(el) { const p = photoById(el.dataset.id); if (!p) return; drawer(p.phase || 'Photo', `<img src="${p.data}" alt="${esc(p.note || 'Job photo')}" style="width:100%;border-radius:8px"><p>${esc(p.note) || '<span class="muted">No note yet.</span>'}</p><p class="small muted">${new Date(p.created).toLocaleString()}</p>`); },
+  delPhoto(el) { if (!el.dataset.armed) { el.dataset.armed = 1; el.textContent = 'Sure?'; return; } const p = photoById(el.dataset.id); if (p) Photos.del(p).then(() => render(true)); },
   printDoc(el) { printDoc(byId('jobs', cur.job), el.dataset.v); },
   textJob() { copy(jobText(byId('jobs', cur.job))); },
-  delJob(el) { if (!el.dataset.armed) { el.dataset.armed = 1; el.textContent = 'Click again to delete'; return; } del('jobs', cur.job); nav('jobs'); },
+  delJob(el) { if (!el.dataset.armed) { el.dataset.armed = 1; el.textContent = 'Click again to delete'; return; } Photos.dropJob(cur.job); del('jobs', cur.job); nav('jobs'); },
   rmPay(el) { const j = byId('jobs', cur.job); j.payments = j.payments.filter(p => p.id !== el.dataset.id); if (j.status === 'Paid' && totals(j).balance > 0) j.status = 'Invoiced'; saveJob(j, true); },
   qty(el) { const p = byId('parts', el.dataset.id); p.qty = (+p.qty || 0) + +el.dataset.v; put('parts', p); render(true); },
   partForm(el) { partForm(el.dataset.id); }, delPart(el) { del('parts', el.dataset.id); closeDrawer(); render(true); },
@@ -721,6 +1022,7 @@ const IN = {
   jl(el) { const j = byId('jobs', cur.job), l = j.lines[+el.dataset.i]; l[el.dataset.k] = el.value; const c = $('#lt' + el.dataset.i); if (c) c.textContent = money((+l.qty || 0) * (+l.price || 0)); $('#tots').innerHTML = totalsBox(j, totals(j)); }
 };
 const CH = {
+  runPs(el) { const [jid, lid] = el.dataset.id.split('|'), j = byId('jobs', jid), l = (j.lines || []).find(x => x.id === lid); if (!l) return; l.ps = el.value; put('jobs', j); render(true); },
   jf(el) {
     const j = byId('jobs', cur.job), k = el.dataset.k; j[k] = el.value;
     if (k === 'customerId') j.vehicleId = (S.vehicles.filter(v => v.customerId === j.customerId).length === 1) ? S.vehicles.find(v => v.customerId === j.customerId).id : '';
@@ -728,10 +1030,20 @@ const CH = {
     saveJob(j, ['customerId', 'vehicleId', 'status', 'codes', 'title'].includes(k));
   },
   jfc(el) { const j = byId('jobs', cur.job); j[el.dataset.k] = el.checked; saveJob(j); },
-  jl(el) { const j = byId('jobs', cur.job), l = j.lines[+el.dataset.i], k = el.dataset.k; l[k] = ['qty', 'price', 'cost'].includes(k) ? (el.value === '' ? '' : +el.value) : el.value; saveJob(j, k === 'type'); },
+  jl(el) { const j = byId('jobs', cur.job), l = j.lines[+el.dataset.i], k = el.dataset.k; l[k] = ['qty', 'price', 'cost'].includes(k) ? (el.value === '' ? '' : +el.value) : el.value; saveJob(j, k === 'type' || k === 'ps'); },
   jlc(el) { const j = byId('jobs', cur.job); j.lines[+el.dataset.i].tax = el.checked; saveJob(j); },
+  step(el) {
+    const j = byId('jobs', cur.job); j.track = j.track || {};
+    if (el.checked) j.track[el.dataset.id] = { at: Date.now(), by: user ? user.email : '' }; else delete j.track[el.dataset.id];
+    if (el.checked && ['Estimate', 'Approved', 'Scheduled'].includes(j.status) && !el.dataset.id.startsWith('p-')) { j.status = 'In progress'; toast('Status set to In progress'); }
+    if (j.status === 'In progress' && phasesFor(j).flatMap(p => p.steps).filter(x => x.id !== 'z-paid').every(x => x.done)) { j.status = 'Done'; toast('All work steps done. Status set to Done.'); }
+    saveJob(j, true);
+  },
+  photo(el) { const files = [...el.files]; addPhotos(files, el.dataset.phase || ($('#phPhase') || {}).value); el.value = ''; },
+  photoNote(el) { const p = photoById(el.dataset.id); if (p) { p.note = el.value; Photos.put(p); toast('Note saved'); } },
+  photoPhase(el) { const p = photoById(el.dataset.id); if (p) { p.phase = el.value; Photos.put(p).then(() => fillGallery()); } },
   addCanned(el) { const l = byId('labor', el.value); if (!l) return; const j = byId('jobs', cur.job); addCanned(j, l); saveJob(j, true); },
-  addInv(el) { const p = byId('parts', el.value); if (!p) return; const j = byId('jobs', cur.job); j.lines = j.lines || []; j.lines.push({ id: uid(), type: 'part', desc: p.name, partNo: p.partNo || '', qty: 1, price: +p.price || 0, cost: +p.cost || 0, partId: p.id }); saveJob(j, true); },
+  addInv(el) { const p = byId('parts', el.value); if (!p) return; const j = byId('jobs', cur.job); j.lines = j.lines || []; j.lines.push({ id: uid(), type: 'part', desc: p.name, partNo: p.partNo || '', qty: 1, price: +p.price || 0, cost: +p.cost || 0, partId: p.id, src: 'Stock on hand', ps: 'Have' }); saveJob(j, true); },
   restore(el) {
     const f = el.files[0]; if (!f) return;
     f.text().then(t => {
@@ -742,6 +1054,16 @@ const CH = {
   }
 };
 const FORMS = {
+  sign(f) {
+    const o = formData(f), j = byId('jobs', cur.job);
+    if (!o.name) return toast('Add the customer name.');
+    if (!pad.ink) return toast('Please sign in the box.');
+    const choice = f.querySelector('input[name=choice]:checked').value;
+    j.auth = { name: o.name, sig: sigData(), at: Date.now(), total: totals(j).total, choice: choice.includes('amount below') ? `Notify me before costs exceed $${(+o.cap || 0).toFixed(2)}` : choice, cap: +o.cap || 0, by: user ? user.email : '' };
+    j.approvedAt = today(); j.approvedHow = 'Signed estimate'; if (j.status === 'Estimate') j.status = 'Approved';
+    closeDrawer(); saveJob(j, true); toast('Signed and approved');
+  },
+  addStep(f) { const label = formData(f).label; if (!label) return; const j = byId('jobs', cur.job); j.extraSteps = j.extraSteps || []; j.extraSteps.push({ id: 'x-' + uid(), phase: f.dataset.phase, label }); saveJob(j, true); },
   req(f) { const o = formData(f); put('requests', { ...o, status: 'new', source: 'Phone' }); closeDrawer(); ui.reqF = 'new'; render(true); },
   cust(f) {
     const o = formData(f), id = f.dataset.id; if (!o.name) return toast('Add a name.');
@@ -802,7 +1124,7 @@ function seed() {
   job({ customerId: 'c3', vehicleId: 'v3', kind: 'Regular maintenance', title: 'Rotation and air filter', status: 'In progress', date: d(0), time: '15:30', location: 'Orange Park, at home', mileageIn: 61300, approvedAt: d(0), approvedHow: 'Text' }, ['Tire rotation', 'Engine air filter replacement']);
   job({ customerId: 'c4', vehicleId: 'v4', kind: 'Mechanical', title: 'Front brake pads', status: 'Approved', date: d(1), time: '14:00', location: 'Jacksonville Beach, driveway', complaint: 'Squeal when stopping.', approvedAt: d(0), approvedHow: 'Text' }, ['Front brake pads']);
   job({ customerId: 'c1', vehicleId: 'v1', kind: 'Body', title: 'Door ding repair', status: 'Estimate', date: d(2), time: '09:00', location: 'Arlington, apartment lot', complaint: 'Small dent on driver door.' }, ['Paintless dent repair, small dent']);
-  S.jobs.forEach(j => { if (j.status !== 'Estimate' && !j.approvedAt) j.approvedAt = j.date; });
+  S.jobs.forEach(j => { if (j.status !== 'Estimate' && !j.approvedAt) j.approvedAt = j.date; (j.lines || []).forEach(l => { if (l.type === 'part') { l.ps = j.invoiceNo ? 'Have' : (j.date === d(0) ? (j.kind === 'Mechanical' ? 'Ready' : 'Have') : 'Need'); l.src = j.kind === 'Body' ? 'Dealer' : "O'Reilly"; if (l.ps === 'Ready') l.orderNo = '4471-2209'; } }); });
   S.requests = [
     { id: uid(), status: 'new', source: 'Website', created: Date.now() - 2 * 36e5, kind: 'Mechanical', service: 'Check-engine diagnostics', name: 'Angela Brooks', phone: '(904) 555-0156', vehicle: '2014 Jeep Grand Cherokee', location: 'Arlington, 32211', date: d(1), msg: 'Check-engine light came on and it shakes at stoplights.' },
     { id: uid(), status: 'new', source: 'Website', created: Date.now() - 20 * 36e5, kind: 'Body', service: 'Dent and ding repair', name: 'Kevin Nguyen', phone: '(904) 555-0149', vehicle: '2020 Kia Forte', location: 'Mandarin, 32258', date: d(3), msg: 'Door ding on the driver side from a parking lot.' },

@@ -33,6 +33,12 @@ Open `admin/` in the browser. Until Firebase is set up it runs in **demo mode** 
 
 What's in it:
 
+- **Job board (main screen):** big tap-friendly cards for Today, Coming up, Needs a date and Waiting on payment, showing progress, approval, parts status and what's owed
+- **Job overview:** one screen with progress and next steps, call/text/directions, vehicle, notes and codes, estimate or invoice totals, the signed estimate, and recent photos
+- **Work tracker:** phases that change with the job type (body, mechanical or maintenance) and with the job's own labor lines and trouble codes. Check steps off, add your own, and it moves the job to In progress and Done.
+- **Photos and notes:** take photos from the phone (parts as they come off, damage, receipts) and note where each goes, sorted by phase
+- **Signed estimate:** the customer signs on the phone. It records their Florida Motor Vehicle Repair Act choice (written estimate, a not-to-exceed amount, or none) and warns when a job runs past what they approved.
+- **Parts run:** every part on open jobs, from Need to order to Ordered, Ready for pickup and In the van, grouped by store, with a copy-for-the-counter list including VIN and engine
 - **Dashboard:** today's jobs, new requests, open jobs, unpaid invoices, money collected, job pipeline, low stock, vehicles due for service
 - **Requests:** everything sent from the website's Request service form, plus calls you log. One click makes a request into a job and creates the customer and vehicle.
 - **Jobs (repair orders):** body, mechanical or regular maintenance; status from Estimate to Paid; date, time and service location; concern, cause and correction; trouble codes with descriptions; parts, labor and fee lines; labor-guide and inventory pickers; approval tracking; recommendations
@@ -62,6 +68,7 @@ What it doesn't have: factory repair procedures, wiring diagrams, torque specs a
 - [ ] Real phone number, hours, service area and service list (everything marked as sample)
 - [ ] New logo that says "Accufix Auto"
 - [ ] Set up Firebase (above) so requests land in the admin and logins work
+- [ ] Fill in Settings: FDACS motor vehicle repair registration number, guarantee wording, suppliers
 - [ ] Replace the starter labor guide times and prices with real ones
 - [ ] Domain: the current domain is accufixautoworks.com. Decide whether to keep it or register one that matches the name.
 
