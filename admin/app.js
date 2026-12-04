@@ -118,6 +118,7 @@ async function startFirebase() {
   try { for (const f of ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js']) await loadScript(b + f); }
   catch (e) { showLogin('Could not reach Firebase. Check the connection and reload.'); return; }
   firebase.initializeApp(CFG);
+  firebase.auth().getRedirectResult().catch(e => showLogin(e.message));
   firebase.auth().onAuthStateChanged(async u => {
     subs.forEach(f => f()); subs = []; db = null;
     if (!u) { user = null; showLogin(); return; }
@@ -129,7 +130,11 @@ function listen() {
   const got = new Set(), need = COLS.length + 1;
   const tick = k => { got.add(k); if (!booted && got.size >= need) boot(); else if (booted) softRender(); };
   COLS.forEach(c => subs.push(db.collection(c).onSnapshot(q => { S[c] = q.docs.map(d => ({ ...d.data(), id: d.id })); tick(c); }, fail)));
-  subs.push(db.collection('meta').doc('settings').onSnapshot(d => { S.settings = { ...DEF, ...(d.data() || {}) }; tick('settings'); }, fail));
+  subs.push(db.collection('meta').doc('settings').onSnapshot(d => {
+    S.settings = { ...DEF, ...(d.data() || {}) };
+    if (!d.exists && !got.has('settings')) { putSettings(); if (!S.labor.length) REF.LABOR.forEach(l => put('labor', { ...l })); }
+    tick('settings');
+  }, fail));
 }
 function softRender() {
   navBadges();
@@ -945,7 +950,10 @@ PAGES.settings = () => {
 /* ================= ACTIONS ================= */
 const A = {
   demo() { demo = true; if (!loadLocal()) { seed(); saveLocal(); } if (!location.hash) location.hash = 'board'; boot(); },
-  google() { firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => showLogin(e.message)); },
+  google() {
+    const pr = new firebase.auth.GoogleAuthProvider(); pr.setCustomParameters({ prompt: 'select_account' });
+    firebase.auth().signInWithPopup(pr).catch(e => { if (/popup|operation-not-supported|web-storage/.test(e.code || '')) firebase.auth().signInWithRedirect(pr); else if (e.code !== 'auth/cancelled-popup-request' && e.code !== 'auth/popup-closed-by-user') showLogin(e.message); });
+  },
   async signout() { if (db || user) { await firebase.auth().signOut(); } else { booted = false; showLogin(); } },
   close: closeDrawer, dimclose(el, e) { if (e.target === el) closeDrawer(); },
   newJob() { const j = newJob(); openJob(j.id); },
