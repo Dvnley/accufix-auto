@@ -1,6 +1,6 @@
-# Accufix Auto Works website
+# Accufix Auto website
 
-The new site for **accufixautoworks.com**: mobile auto body, mechanical and maintenance service in Jacksonville, FL.
+The website for **Accufix Auto LLC**: mobile auto body, mechanical and maintenance service in Jacksonville, FL.
 
 It is one plain HTML page with no build step. Open `index.html` in a browser to see it.
 
@@ -9,7 +9,7 @@ It is one plain HTML page with no build step. Open `index.html` in a browser to 
 | File | What it is |
 | --- | --- |
 | `index.html` | The whole site: layout, styles and the small script |
-| `assets/logo.png` | The Accufix logo (copy it from the old WordPress site's media library: `wp-content/uploads/2025/02/accufix-1.png`). Until it's added, the header shows a text logo. |
+| `assets/` | Images. The header uses a text logo ("ACCUFIX AUTO") until a new logo is made. The old logo says "Auto Works", so it no longer matches the business name. |
 
 ## Quick edits
 
@@ -22,18 +22,20 @@ Most content lives in one block near the bottom of `index.html`, between the `Ed
 
 The phone number also appears in the page text and `tel:` links. Search for `555-0142` and replace every match.
 
+To swap in a logo image later, replace the `<span class="txt">` inside `<a class="logo">` with `<img src="assets/logo.png" alt="Accufix Auto">`.
+
 ## Still to do
 
 - [ ] Real phone number, hours, service area and service list (everything marked as sample)
-- [ ] Add `assets/logo.png`
-- [ ] Decide where requests go: the form currently builds a text message to copy. Options: a form service (Formspree, Netlify Forms) or the WooCommerce booking on the old site
-- [ ] Point accufixautoworks.com at the new site (see below)
+- [ ] New logo that says "Accufix Auto"
+- [ ] Decide where requests go: the form currently builds a text message to copy. Options: a form service (Formspree, Netlify Forms) or a booking tool
+- [ ] Domain: the current domain is accufixautoworks.com. Decide whether to keep it or register one that matches the name.
 
 ## Publishing
 
 The old site runs on WordPress + WooCommerce. Two ways to switch over:
 
-1. **GitHub Pages (free):** Settings → Pages → deploy from the `main` branch. Then add a `CNAME` file containing `accufixautoworks.com` and point the domain's DNS at GitHub Pages.
+1. **GitHub Pages (free):** Settings → Pages → deploy from the `main` branch. Then add a `CNAME` file containing the domain and point the domain's DNS at GitHub Pages.
 2. **Keep the current host:** upload `index.html` and `assets/` to the hosting account's web root, replacing the WordPress front page.
 
 Don't change DNS until the real contact details are in.
