@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accufix Auto Works</title>
+<meta name="description" content="Accufix Auto Works: mobile auto body, mechanical and maintenance service in Jacksonville, FL. We come to you.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a mobile repair business's whole website, confident and plain-spoken
+   IDEA the service van and the logo's checkered strip: the shop that comes to your driveway
+   PICTURE a red Accufix van pulled up beside a car with its hood open in a driveway
+   COLOUR tool-chest red field, logo black, white; checkered strip as the brand mark; signal yellow only on the main action
+   TYPE Saira Condensed (shop-sign lettering) + Barlow
+   LAYOUT laptop: title and actions across the top of the red band, driveway scene full width beneath; phone: title, scene, actions */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121518);--ink:light-dark(#15191d,#eef0f2);--soft:light-dark(#4a535c,#b4bcc4);--red:#c8202f;--redk:#8f1520;--steel:light-dark(#f1f2f4,#1c2126);--line:light-dark(#d9dde1,#2e353c);--sig:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed",Impact,sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h2{font-size:clamp(32px,4.5vw,48px);font-weight:800}
+h3{font-size:24px;font-weight:600}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.check{height:14px;background:repeating-conic-gradient(#15191d 0 25%,#fff 0 50%) 0 0/14px 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:6px;font:600 17px Barlow,sans-serif;text-decoration:none;border:2px solid currentColor;cursor:pointer;background:none;color:inherit}
+.btn.go{background:var(--sig);color:#15191d;border-color:var(--sig)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.seg input:focus-visible+span{outline:3px solid var(--sig);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:#fff;color:#15191d}
+.nav .wrap{display:flex;align-items:center;gap:6px 24px;flex-wrap:wrap;min-height:66px;padding:8px max(5vw,16px)}
+.logo{display:flex;align-items:center;margin-right:auto;text-decoration:none}
+.logo img{height:46px;width:auto;display:block}
+.logo .txt{font:800 26px "Saira Condensed",sans-serif;line-height:1}
+.logo .txt i{font-style:normal;color:var(--red)}
+.links{display:flex;gap:4px 20px;flex-wrap:wrap}
+.links a{text-decoration:none;font-weight:500;padding:8px 0}
+.links a:hover{text-decoration:underline;text-underline-offset:4px}
+.navtel{font-weight:600;white-space:nowrap;text-decoration:none;color:var(--red)}
+@media(max-width:600px){.links{gap:2px 16px;font-size:15px;order:3;width:100%}.navtel{font-size:15px}.logo img{height:38px}}
+</style>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Accufix Auto Works home"><img src="assets/logo.png" alt="Accufix Auto Works" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'txt',innerHTML:'ACCUFIX <i>AUTO WORKS</i>'}))"></a>
+    <nav class="links" aria-label="Sections"><a href="#services">Services</a><a href="#how">How it works</a><a href="#area">Area and hours</a><a href="#book">Request service</a></nav>
+    <a class="navtel" href="tel:+19045550142">(904) 555-0142</a>
+  </div>
+  <div class="check"></div>
+</header>
+
+<style>
+.hero{background:var(--red);color:#fff;padding-bottom:0}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 48px;align-items:end}
+.hero h1{font-size:clamp(44px,7vw,80px);font-weight:800}
+.hero p{margin:14px 0 0;font-size:19px;max-width:34em;color:#ffe9eb}
+.acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}
+.acts .btn:not(.go){color:#fff}
+.scene{position:relative;height:clamp(240px,36vw,440px);margin-top:clamp(24px,3vw,40px)}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.van{animation:drive 1.8s cubic-bezier(.25,.8,.25,1) .2s both}
+@keyframes drive{from{transform:translateX(420px)}to{transform:none}}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#15191d;color:#fff}
+.facts div{padding:16px max(2vw,16px);border-right:1px solid #ffffff2e}
+.facts div:last-child{border:0}
+.facts b{display:block;font:600 22px "Saira Condensed",sans-serif}
+.facts span{font-size:15px;color:#c9d0d6}
+@media(max-width:760px){.hero .top{grid-template-columns:minmax(0,1fr)}.acts{justify-content:flex-start;order:3}.facts{grid-template-columns:minmax(0,1fr)}.facts div{border-right:0;border-bottom:1px solid #ffffff2e}}
+</style>
+<section class="band hero" id="top">
+  <div class="wrap top">
+    <div>
+      <h1>We bring the shop to your driveway.</h1>
+      <p>Mobile body work, mechanical repairs and regular maintenance at your home or job site around Jacksonville. You approve every job before we pick up a wrench.</p>
+    </div>
+    <div class="acts">
+      <a class="btn go" href="#book">Request service</a>
+      <a class="btn" href="tel:+19045550142">Call (904) 555-0142</a>
+    </div>
+  </div>
+  <div class="scene" role="img" aria-label="A red Accufix Auto Works service van parked in a driveway beside a car with its hood open">
+    <svg viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ede4"/><stop offset="1" stop-color="#ddd3c6"/></linearGradient>
+        <linearGradient id="drive" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b6b0"/><stop offset="1" stop-color="#8f8c86"/></linearGradient>
+        <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf0"/><stop offset="1" stop-color="#a9b3bb"/></linearGradient>
+        <linearGradient id="vanb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e03142"/><stop offset="1" stop-color="#a8182a"/></linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fd3f5"/><stop offset="1" stop-color="#3d6a8c"/></linearGradient>
+        <pattern id="chk" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#fff"/><rect width="12" height="12" fill="#15191d"/><rect x="12" y="12" width="12" height="12" fill="#15191d"/></pattern>
+        <g id="wheel"><circle r="40" fill="#15191d"/><circle r="24" fill="#8d979f"/><circle r="24" fill="none" stroke="#c9d0d6" stroke-width="3"/><circle r="7" fill="#3b4248"/></g>
+      </defs>
+      <rect width="1200" height="460" fill="url(#wall)"/>
+      <rect x="0" y="0" width="1200" height="40" fill="#cfc4b6"/>
+      <rect x="40" y="96" width="560" height="300" fill="#ece7df" stroke="#c4baad" stroke-width="6"/>
+      <g id="slats" stroke="#c9c0b4" stroke-width="3"></g>
+      <rect x="700" y="120" width="90" height="110" fill="#8bbfe0" stroke="#c4baad" stroke-width="6"/>
+      <path d="M745 120v110M700 175h90" stroke="#c4baad" stroke-width="5"/>
+      <rect y="392" width="1200" height="68" fill="url(#drive)"/>
+      <path d="M300 392 L250 460 M760 392 L800 460" stroke="#a3a09a" stroke-width="3"/>
+      <ellipse cx="330" cy="400" rx="260" ry="12" fill="#000" opacity=".2"/>
+      <g transform="translate(-260 110)">
+        <path d="M372 286 L372 236 Q378 210 412 205 L512 195 Q556 146 612 140 L728 140 Q772 144 800 190 L838 200 Q858 206 858 232 L858 286Z" fill="url(#body)"/>
+        <path d="M372 262 L858 262" stroke="#8a949c" stroke-width="2"/>
+        <path d="M534 192 Q566 154 612 150 L668 150 L668 192Z" fill="url(#glass)"/>
+        <path d="M682 150 L726 150 Q760 153 786 192 L682 192Z" fill="url(#glass)"/>
+        <rect x="672" y="150" width="8" height="42" fill="#c3cbd1"/>
+        <path d="M802 192 L880 108 L892 116 L818 198Z" fill="#cfd6dc"/><path d="M802 192 L880 108 L884 112 L808 196Z" fill="#f4f6f8"/>
+        <rect x="372" y="244" width="22" height="10" rx="3" fill="#c8202f"/><rect x="840" y="236" width="18" height="12" rx="3" fill="#ffd23f"/>
+        <path d="M408 286 A54 54 0 0 1 516 286Z M712 286 A54 54 0 0 1 820 286Z" fill="#3b4248"/>
+        <use href="#wheel" x="462" y="290"/><use href="#wheel" x="766" y="290"/>
+      </g>
+      <g><rect x="604" y="352" width="66" height="40" rx="4" fill="#c8202f"/><rect x="604" y="352" width="66" height="8" rx="3" fill="#e04452"/><rect x="624" y="342" width="26" height="12" rx="4" fill="none" stroke="#15191d" stroke-width="5"/></g>
+      <g class="van">
+        <ellipse cx="900" cy="402" rx="250" ry="12" fill="#000" opacity=".22"/>
+        <path d="M680 392 L680 196 Q682 166 718 164 L968 164 Q996 166 1014 194 L1084 280 Q1118 290 1118 322 L1118 392Z" fill="url(#vanb)"/>
+        <path d="M978 178 Q998 180 1012 202 L1062 276 L978 276Z" fill="url(#glass)"/>
+        <rect x="904" y="184" width="58" height="70" rx="4" fill="url(#glass)"/>
+        <path d="M968 176 L968 392" stroke="#8f1520" stroke-width="3"/>
+        <rect x="680" y="300" width="438" height="24" fill="url(#chk)"/>
+        <text x="700" y="248" font-family="Saira Condensed, Impact, sans-serif" font-weight="800" font-size="58" fill="#fff">ACCUFIX</text>
+        <text x="702" y="284" font-family="Saira Condensed, Impact, sans-serif" font-weight="600" font-size="28" fill="#ffd9dc">AUTO WORKS · MOBILE</text>
+        <rect x="1100" y="330" width="18" height="14" rx="3" fill="#ffd23f"/>
+        <path d="M720 392 A56 56 0 0 1 832 392Z M1000 392 A56 56 0 0 1 1112 392Z" fill="#15191d"/>
+        <use href="#wheel" x="776" y="394"/><use href="#wheel" x="1056" y="394"/>
+      </g>
+    </svg>
+  </div>
+</section>
+<div class="check" aria-hidden="true"></div>
+<div class="facts"><div><b>We come to you</b><span>Home, work or wherever the car is sitting</span></div><div><b>Body, mechanical, maintenance</b><span>Cars, light trucks and SUVs, foreign and domestic</span></div><div><b>Free written estimates</b><span>You approve the price before work starts</span></div></div>
+
+<style>
+.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px}
+.grp{border:2px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.grp header{background:#15191d;color:#fff;padding:18px 20px;display:flex;align-items:center;gap:14px}
+.grp header svg{width:40px;height:40px;flex:none}
+.grp header p{margin:2px 0 0;font-size:15px;color:#c9d0d6}
+.grp ul{list-style:none;margin:0;padding:6px 20px 20px;flex:1}
+.grp li{padding:12px 0;border-bottom:1px solid var(--line)}
+.grp li:last-child{border:0}
+.grp li b{display:block;font-weight:600}
+.grp li span{color:var(--soft);font-size:15px}
+.grp a.btn{margin:0 20px 20px;border-color:var(--red);color:var(--red)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 32px}
+.head p{margin:0;max-width:30em;color:var(--soft)}
+.note{font-size:14px;color:var(--soft);margin:14px 0 0}
+@media(max-width:900px){.groups{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="services">
+  <div class="wrap">
+    <div class="head"><h2>Three kinds of service</h2><p>Pick the one that fits when you request service. Not sure? Choose the closest and tell us what you're noticing.</p></div>
+    <div class="groups" id="groups"></div>
+    <p class="note">Phone number, hours, service area and the service lists are sample text for this draft until the business confirms them.</p>
+  </div>
+</section>
+
+<style>
+.how{background:var(--steel)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:32px 0 0;padding:0;counter-reset:s}
+.steps li{list-style:none;position:relative;padding-top:64px}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:0;width:48px;height:48px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:800 26px "Saira Condensed",sans-serif}
+.steps li::after{content:"";position:absolute;top:23px;left:58px;right:-14px;height:3px;background:var(--red);opacity:.35}
+.steps li:last-child::after{display:none}
+.steps p{margin:8px 0 0;color:var(--soft);font-size:16px}
+@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps li::after{display:none}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band how" id="how">
+  <div class="wrap">
+    <h2>How mobile service works</h2>
+    <ol class="steps">
+      <li><h3>Request service</h3><p>Choose body, mechanical or maintenance, and tell us the vehicle and what's going on.</p></li>
+      <li><h3>Get a price</h3><p>We call back with a written estimate for parts and labor. Nothing starts until you say yes.</p></li>
+      <li><h3>We come to you</h3><p>The van shows up at your home or job site with the parts and tools for the job.</p></li>
+      <li><h3>Back on the road</h3><p>We walk you through what was done and hand back any old parts you want to see.</p></li>
+    </ol>
+  </div>
+</section>
+
+<style>
+.area .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 56px;align-items:start}
+.hours{width:100%;border-collapse:collapse;margin-top:20px;font-size:17px}
+.hours td{padding:12px 0;border-bottom:1px solid var(--line)}
+.hours td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hours tr.today td{font-weight:600;color:var(--red)}
+.open{display:inline-block;margin-top:14px;font-weight:600;padding:6px 12px;border-radius:99px;background:var(--steel)}
+.towns{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0;padding:0;list-style:none}
+.towns li{padding:8px 14px;border-radius:99px;border:2px solid var(--line);font-weight:500}
+.where p{margin:16px 0 0}
+.where .big{font:600 28px "Saira Condensed",sans-serif;margin-top:20px}
+@media(max-width:760px){.area .grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band area" id="area">
+  <div class="wrap grid">
+    <div class="where">
+      <h2>Where we go</h2>
+      <p>Based in Jacksonville and covering most of the surrounding area. Outside the list? Ask anyway.</p>
+      <ul class="towns" id="towns"></ul>
+      <p class="big"><a href="tel:+19045550142" style="text-decoration:none">(904) 555-0142</a></p>
+      <p>Prefer text? Send a photo of the damage, the warning light, or a video of the noise and we'll tell you what to expect.</p>
+    </div>
+    <div>
+      <h2>Hours</h2>
+      <span class="open" id="openNow">Checking today's hours</span>
+      <table class="hours"><tbody id="hrs"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<style>
+.book{background:var(--red);color:#fff}
+.book .grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:32px 56px}
+.book p{color:#ffe9eb}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;background:var(--bg);color:var(--ink);padding:24px;border-radius:8px}
+label,legend{display:grid;gap:6px;font-weight:600;font-size:15px}
+fieldset{border:0;margin:0;padding:0;grid-column:1/-1;min-width:0}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.seg label{display:block;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:6px 10px;border:2px solid var(--line);border-radius:6px;font:600 17px Barlow,sans-serif}
+.seg input:checked+span{background:#15191d;color:#fff;border-color:#15191d}
+input:not([type=radio]),select,textarea{font:16px Barlow,sans-serif;padding:12px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:48px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.full{grid-column:1/-1}
+.out{grid-column:1/-1;display:none;background:var(--steel);border-radius:6px;padding:16px}
+.out.on{display:block}
+.out pre{white-space:pre-wrap;font:15px/1.5 Barlow,sans-serif;margin:0 0 12px}
+.err{color:var(--red);font-size:15px;min-height:1.2em;grid-column:1/-1;margin:0}
+form .btn.go{border-color:var(--red);background:var(--red);color:#fff;width:100%}
+@media(max-width:760px){.book .grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){form{grid-template-columns:minmax(0,1fr);padding:18px}.seg span{font-size:15px}}
+</style>
+<section class="band book" id="book">
+  <div class="wrap grid">
+    <div>
+      <h2>Request service</h2>
+      <p>Tell us what kind of service you need, the vehicle, and where it's parked. We'll call you back with a price and a time.</p>
+      <p>Need it today? Calling is fastest: <a href="tel:+19045550142" style="white-space:nowrap">(904) 555-0142</a></p>
+    </div>
+    <form id="f" novalidate>
+      <fieldset>
+        <legend>Type of service</legend>
+        <div class="seg">
+          <label><input type="radio" name="kind" id="k-body" value="Body"><span>Body</span></label>
+          <label><input type="radio" name="kind" id="k-mech" value="Mechanical" checked><span>Mechanical</span></label>
+          <label><input type="radio" name="kind" id="k-maint" value="Regular maintenance"><span>Regular maintenance</span></label>
+        </div>
+      </fieldset>
+      <label class="full">What do you need?<select id="sv"></select></label>
+      <label>Your name<input id="nm" autocomplete="name"></label>
+      <label>Phone<input id="ph" type="tel" autocomplete="tel"></label>
+      <label>Vehicle<input id="veh" placeholder="2015 Honda Accord"></label>
+      <label>Where is it parked?<input id="loc" autocomplete="street-address" placeholder="Street or area, zip"></label>
+      <label class="full">What's happening?<textarea id="msg" placeholder="Grinding when I brake, worse in the morning"></textarea></label>
+      <label>Preferred day<input id="dt" type="date"></label>
+      <div style="display:flex;align-items:end"><button class="btn go" type="submit">Request service</button></div>
+      <p class="err" id="err" role="alert"></p>
+      <div class="out" id="out"><pre id="txt"></pre><button class="btn" type="button" id="cp">Copy request</button> <span id="cpd" style="margin-left:8px"></span></div>
+    </form>
+  </div>
+</section>
+
+<style>
+footer{background:#15191d;color:#c9d0d6;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}
+footer b{color:#fff;font:800 22px "Saira Condensed",sans-serif}
+</style>
+<div class="check" aria-hidden="true"></div>
+<footer class="band">
+  <div class="wrap">
+    <div><b>Accufix Auto Works</b><br>Mobile automotive service, Jacksonville, Florida</div>
+    <div>(904) 555-0142<br>Mon to Fri 8 to 6, Sat 9 to 2</div>
+    <div>&copy; <span id="yr"></span> Accufix Auto LLC</div>
+  </div>
+</footer>
+
+<script>
+{
+// ---- Edit services here: [name, short description] in each group ----
+const groups=[
+ {kind:"Body",sub:"Dents, scrapes and panel work",icon:"M6 28c4-10 10-14 16-14s12 4 16 14M10 28h24M14 20l3 4M28 20l-3 4",items:[
+  ["Dent and ding repair","Door dings, hail marks and small creases"],
+  ["Scratch and scuff repair","Bumper scuffs, key scratches and paint touch-up"],
+  ["Bumper repair","Cracked or loose bumpers, clips and brackets"],
+  ["Mirrors, lights and trim","Side mirrors, headlights, taillights and trim pieces"],
+  ["Other body work","Tell us what happened and send a photo"]]},
+ {kind:"Mechanical",sub:"Diagnose it and fix it",icon:"M30 8a8 8 0 0 0-10 10L8 30l6 6 12-12a8 8 0 0 0 10-10l-5 5-5-1-1-5Z",items:[
+  ["Check-engine diagnostics","Code scan plus real testing to find the failing part"],
+  ["Brakes","Pads, rotors, calipers and brake fluid"],
+  ["Starting and charging","Batteries, alternators, starters and wiring faults"],
+  ["Suspension and steering","Shocks, struts, ball joints and tie rods"],
+  ["Engine and cooling","Belts, hoses, water pumps, radiators and overheating"],
+  ["Other mechanical","Noises, leaks or anything else that feels wrong"]]},
+ {kind:"Regular maintenance",sub:"Keep it running right",icon:"M22 6c6 9 10 14 10 20a10 10 0 0 1-20 0c0-6 4-11 10-20Z",items:[
+  ["Oil and filter change","Conventional or synthetic, with a fluid check"],
+  ["Fluids and filters","Coolant, brake, power steering, air and cabin filters"],
+  ["Wipers, bulbs and battery test","The small stuff, done in your driveway"],
+  ["Factory-schedule service","The maintenance your owner's manual calls for"],
+  ["Pre-purchase inspection","A full once-over before you buy a used car"]]}
+];
+const towns=["Jacksonville","Southside","Arlington","Mandarin","Orange Park","Jacksonville Beach","Ponte Vedra","Middleburg"];
+const hrs={1:[8,18],2:[8,18],3:[8,18],4:[8,18],5:[8,18],6:[9,14]};
+const phoneText="(904) 555-0142";
+// ---------------------------------------------------------------------
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kindId={"Body":"k-body","Mechanical":"k-mech","Regular maintenance":"k-maint"};
+document.getElementById('groups').innerHTML=groups.map(g=>`<section class="grp"><header><svg viewBox="0 0 44 44" aria-hidden="true"><path d="${g.icon}" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h3>${esc(g.kind)}</h3><p>${esc(g.sub)}</p></div></header><ul>${g.items.map(i=>`<li><b>${esc(i[0])}</b><span>${esc(i[1])}</span></li>`).join('')}</ul><a class="btn" href="#book" data-kind="${esc(g.kind)}">Request ${esc(g.kind.toLowerCase())} service</a></section>`).join('');
+document.getElementById('towns').innerHTML=towns.map(t=>`<li>${esc(t)}</li>`).join('');
+
+const sv=document.getElementById('sv');
+const fill=k=>{const g=groups.find(x=>x.kind===k);sv.innerHTML=['Not sure yet'].concat(g.items.map(i=>i[0])).map(n=>`<option>${esc(n)}</option>`).join('')};
+const kind=()=>document.querySelector('input[name=kind]:checked').value;
+document.querySelectorAll('input[name=kind]').forEach(r=>r.addEventListener('change',()=>fill(kind())));
+fill(kind());
+document.getElementById('groups').addEventListener('click',e=>{const a=e.target.closest('a[data-kind]');if(!a)return;const r=document.getElementById(kindId[a.dataset.kind]);r.checked=true;fill(a.dataset.kind)});
+
+const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const fmt=h=>(h%12||12)+(h<12?' am':' pm');
+const now=new Date(),d=now.getDay();
+document.getElementById('hrs').innerHTML=[1,2,3,4,5,6,0].map(i=>`<tr class="${i===d?'today':''}"><td>${days[i]}</td><td>${hrs[i]?fmt(hrs[i][0])+' to '+fmt(hrs[i][1]):'Closed'}</td></tr>`).join('');
+const h=now.getHours()+now.getMinutes()/60,t=hrs[d];
+document.getElementById('openNow').textContent=t&&h>=t[0]&&h<t[1]?'Taking calls now until '+fmt(t[1]):'Closed now. Leave a request below.';
+document.getElementById('yr').textContent=now.getFullYear();
+
+let sh='';for(let y=126;y<392;y+=26)sh+=`<line x1="44" y1="${y}" x2="596" y2="${y}"/>`;document.getElementById('slats').innerHTML=sh;
+
+const p=n=>String(n).padStart(2,'0');
+document.getElementById('dt').value=`${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())}`;
+const f=document.getElementById('f'),out=document.getElementById('out'),txt=document.getElementById('txt'),err=document.getElementById('err');
+f.addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=id=>document.getElementById(id).value.trim();
+  if(!v('nm')||!v('ph')){err.textContent='Add your name and a phone number so we can call you back.';out.classList.remove('on');return}
+  err.textContent='';
+  txt.textContent=`Service request for Accufix Auto Works\nType: ${kind()}\nService: ${v('sv')}\nName: ${v('nm')}\nPhone: ${v('ph')}\nVehicle: ${v('veh')||'not given'}\nLocation: ${v('loc')||'not given'}\nPreferred day: ${v('dt')||'any'}\nDetails: ${v('msg')||'none'}\n\nSend this by text to ${phoneText}.`;
+  out.classList.add('on');document.getElementById('cpd').textContent='';
+});
+document.getElementById('cp').addEventListener('click',()=>{
+  const c=document.getElementById('cpd');
+  try{navigator.clipboard.writeText(txt.textContent).then(()=>c.textContent='Copied',()=>c.textContent='Select the text above to copy it')}catch(x){c.textContent='Select the text above to copy it'}
+});
+}
+</script>
+</body>
+</html>
