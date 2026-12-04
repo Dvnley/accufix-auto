@@ -16,4 +16,4 @@ window.ACCUFIX_FIREBASE = {
 };
 
 // Google accounts allowed into /admin. Put the same emails in firestore.rules.
-window.ACCUFIX_ADMINS = ['danley12345@gmail.com'];
+window.ACCUFIX_ADMINS = ['danley12345@gmail.com', 'masih1031@gmail.com'];
