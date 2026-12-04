@@ -153,22 +153,35 @@ function showLogin(msg) {
    ${msg ? `<p class="msg bad">${esc(msg)}</p>` : ''}
    <p class="small muted" style="margin-top:18px"><a href="../">Back to the website</a></p></div></div></div>`;
 }
-const NAV = [['board', 'Job board'], ['dashboard', 'Dashboard'], ['requests', 'Requests'], ['jobs', 'Jobs'], ['schedule', 'Schedule'], ['invoices', 'Invoices'], ['customers', 'Customers'], '-', ['partsrun', 'Parts run'], ['parts', 'Parts'], ['labor', 'Labor guide'], ['codes', 'Trouble codes'], ['reminders', 'Reminders'], ['reports', 'Reports'], ['settings', 'Settings']];
-const SECTION = { job: 'jobs', customer: 'customers', vehicle: 'customers' };
+const NAV = [['Daily', [['board', 'Job board'], ['requests', 'Requests'], ['schedule', 'Schedule'], ['customers', 'Customers'], ['invoices', 'Invoices']]],
+  ['Shop', [['partsrun', 'Parts run'], ['parts', 'Parts on hand'], ['labor', 'Labor guide'], ['codes', 'Trouble codes'], ['reminders', 'Reminders']]],
+  ['Business', [['dashboard', 'Dashboard'], ['jobs', 'All jobs'], ['reports', 'Reports'], ['settings', 'Settings']]]];
+const BBAR = [['board', 'Board', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'], ['requests', 'Requests', 'M4 13l2-8h12l2 8M4 13v6h16v-6M4 13h5l1 2h4l1-2h5'], ['schedule', 'Schedule', 'M5 6h14v14H5zM5 10h14M9 3v5M15 3v5'], ['customers', 'Customers', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6']];
+const SECTION = { job: 'board', customer: 'customers', vehicle: 'customers' };
 function boot() {
   booted = true;
   root.innerHTML = `${demo ? '<div class="demo">Demo mode: saved only in this browser. Sample data can be cleared in Settings.</div>' : ''}
   <div class="app"><aside class="side"><div class="brand">ACCUFIX <i>AUTO</i><small>Shop admin</small></div>
   <nav class="nav" id="nav" aria-label="Admin sections"></nav>
-  <div class="who">${user ? esc(user.email) : 'Demo user'}<br><button data-act="signout">Sign out</button></div></aside>
-  <main id="main"></main></div>`;
+  <div class="who"><a href="../" target="_blank" rel="noopener">View website</a><br>${user ? esc(user.email) : 'Demo user'} · <button data-act="signout">Sign out</button></div></aside>
+  <main id="main"></main><nav class="bbar" id="bbar" aria-label="Main screens"></nav></div>`;
   navBadges(); render();
 }
 function navBadges() {
   const nav = $('#nav'); if (!nav) return;
   const sec = SECTION[route] || route;
   const nReq = S.requests.filter(r => r.status === 'new').length, nRem = dueList().length, nRun = runLines().filter(x => psOf(x.l) !== 'Have').length;
-  nav.innerHTML = NAV.map(n => n === '-' ? '<div class="sep"></div>' : `<a href="#${n[0]}" class="${sec === n[0] ? 'on' : ''}">${n[1]}${n[0] === 'requests' && nReq ? `<b>${nReq}</b>` : ''}${n[0] === 'reminders' && nRem ? `<b>${nRem}</b>` : ''}${n[0] === 'partsrun' && nRun ? `<b>${nRun}</b>` : ''}</a>`).join('');
+  const badge = k => { const n = k === 'requests' ? nReq : k === 'reminders' ? nRem : k === 'partsrun' ? nRun : 0; return n ? `<b>${n}</b>` : ''; };
+  nav.innerHTML = NAV.map(g => `<div class="grp-h">${g[0]}</div>` + g[1].map(n => `<a href="#${n[0]}" class="${sec === n[0] ? 'on' : ''}">${n[1]}${badge(n[0])}</a>`).join('')).join('');
+  const bb = $('#bbar'); if (bb) { const inBar = BBAR.some(b => b[0] === sec);
+    bb.innerHTML = BBAR.map(b => `<a href="#${b[0]}" class="${sec === b[0] ? 'on' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${b[2]}"/></svg><span>${b[1]}</span>${badge(b[0])}</a>`).join('')
+      + `<button data-act="more" class="${inBar ? '' : 'on'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>More</span>${nRun + nRem ? '<b>' + (nRun + nRem) + '</b>' : ''}</button>`; }
+}
+function moreMenu() {
+  const nReq = S.requests.filter(r => r.status === 'new').length, nRem = dueList().length, nRun = runLines().filter(x => psOf(x.l) !== 'Have').length;
+  const badge = k => { const n = k === 'requests' ? nReq : k === 'reminders' ? nRem : k === 'partsrun' ? nRun : 0; return n ? `<b>${n}</b>` : ''; };
+  drawer('Menu', `<div class="morelist">${NAV.map(g => `<h3>${g[0]}</h3>` + g[1].map(n => `<a href="#${n[0]}" data-act="menuGo" data-v="${n[0]}">${n[1]}${badge(n[0])}</a>`).join('')).join('')}
+   <h3>Account</h3><a href="../" target="_blank" rel="noopener">View website</a><button class="btn ghost" data-act="signout">Sign out ${user ? '(' + esc(user.email) + ')' : ''}</button></div>`);
 }
 function nav(r) { if (location.hash.slice(1) === r) render(); else location.hash = r; }
 function render(soft) {
@@ -318,17 +331,15 @@ PAGES.job = () => {
   const j = byId('jobs', cur.job), t = totals(j), st = S.settings;
   const vehs = S.vehicles.filter(v => v.customerId === j.customerId);
   const codes = parseCodes(j.codes);
-  return `<div class="top"><div><a class="small muted" href="#jobs">Jobs</a><div class="ro">RO ${j.no}${j.invoiceNo ? ` · Invoice ${j.invoiceNo}` : ''}</div>
+  return `<div class="top"><div><a class="small muted" href="#board">Job board</a><div class="ro">RO ${j.no}${j.invoiceNo ? ` · Invoice ${j.invoiceNo}` : ''}</div>
     <h1>${esc(custName(j.customerId))}</h1><p>${esc(vehName(j.vehicleId))}${j.title ? ' · ' + esc(j.title) : ''}</p></div>
    <div class="row"><span class="saved" id="saved" aria-live="polite"></span>
     <label class="f" style="min-width:170px">Status<select data-ch="jf" data-k="status">${STATUSES.map(s => opt(s, s, j.status)).join('')}</select></label></div></div>
-  <div class="row" style="margin-bottom:18px">
+  ${jobTabs(j)}${ui.jobTab === 'ticket' ? `<div class="row" style="margin-bottom:18px">
    <button class="btn" data-act="printDoc" data-v="Estimate">Print estimate</button>
    <button class="btn" data-act="textJob">Copy for text</button>
    ${!j.approvedAt && !j.invoiceNo ? `<button class="btn dark" data-act="approve">Customer approved</button>` : ''}
-   ${j.invoiceNo ? `<button class="btn pri" data-act="printDoc" data-v="Invoice">Print invoice</button>` : `<button class="btn pri" data-act="invoice">Create invoice</button>`}
-   <button class="btn ghost danger" data-act="delJob">Delete job</button></div>
-  ${jobTabs(j)}${ui.jobTab === 'over' ? overview(j) : ui.jobTab === 'track' ? tracker(j) : `<div class="ticket"><div class="grid">
+   ${j.invoiceNo ? `<button class="btn pri" data-act="printDoc" data-v="Invoice">Print invoice</button>` : `<button class="btn pri" data-act="invoice">Create invoice</button>`}</div>` : ''}${ui.jobTab === 'over' ? overview(j) : ui.jobTab === 'track' ? tracker(j) : `<div class="ticket"><div class="grid">
    <section class="panel"><h2>Customer and vehicle</h2><div class="form">
     <label class="f">Customer<select data-ch="jf" data-k="customerId"><option value="">Choose a customer</option>${S.customers.slice().sort((a, b) => a.name.localeCompare(b.name)).map(c => opt(c.id, c.name + (c.phone ? ' · ' + c.phone : ''), j.customerId)).join('')}</select></label>
     <label class="f">Vehicle<select data-ch="jf" data-k="vehicleId" ${j.customerId ? '' : 'disabled'}><option value="">Choose a vehicle</option>${vehs.map(v => opt(v.id, vehName(v.id) + (v.plate ? ' · ' + v.plate : ''), j.vehicleId)).join('')}</select></label>
@@ -348,6 +359,7 @@ PAGES.job = () => {
     <label class="f full">Correction made<textarea data-ch="jf" data-k="correction">${esc(j.correction)}</textarea></label></div></section>
    <section class="panel"><div class="ph"><h2>Parts and labor</h2><span class="small muted">${esc(j.kind)} labor ${money(rateFor(j.kind))}/hr</span></div>
     <div id="lines">${linesTable(j)}</div>
+    ${(j.lines || []).length ? `<div class="ltot"><span>Total with tax</span><b id="ltot">${money(t.total)}</b></div>` : ''}
     <div class="row" style="margin-top:12px">
      <button class="btn sm" data-act="addLine" data-v="labor">Add labor</button><button class="btn sm" data-act="addLine" data-v="part">Add part</button><button class="btn sm" data-act="addLine" data-v="fee">Add fee</button><button class="btn sm" data-act="addLine" data-v="trip">Service call fee</button></div>
     <div class="form" style="margin-top:12px">
@@ -357,6 +369,7 @@ PAGES.job = () => {
     <label class="f full">Recommendations for the customer (prints on the invoice)<textarea data-ch="jf" data-k="recs">${esc(j.recs)}</textarea></label>
     <label class="f full">Internal notes<textarea data-ch="jf" data-k="notes">${esc(j.notes)}</textarea></label>
     <label class="chk full"><input type="checkbox" data-ch="jfc" data-k="taxExempt" ${j.taxExempt ? 'checked' : ''}> Tax exempt (resale or exempt customer)</label></div></section>
+   <div><button class="btn ghost danger" data-act="delJob">Delete this job</button></div>
   </div>
   <aside class="totals"><section class="panel"><h2>Total</h2><div id="tots">${totalsBox(j, t)}</div></section>
    <section class="panel" style="margin-top:20px"><h2>Approval</h2>
@@ -379,9 +392,9 @@ function linesTable(j) {
    <td><input data-in="jl" data-ch="jl" data-i="${i}" data-k="desc" value="${esc(l.desc)}" aria-label="Description">${l.type === 'part' ? `<div class="row" style="margin-top:4px;flex-wrap:nowrap"><input data-in="jl" data-ch="jl" data-i="${i}" data-k="partNo" value="${esc(l.partNo || '')}" placeholder="Part number" aria-label="Part number"><input class="p" type="number" step="0.01" data-in="jl" data-ch="jl" data-i="${i}" data-k="cost" value="${esc(l.cost ?? '')}" placeholder="Cost" aria-label="Your cost"></div>
     <div class="row" style="margin-top:4px;flex-wrap:nowrap"><select data-ch="jl" data-i="${i}" data-k="src" aria-label="Supplier"><option value="">Supplier</option>${suppliers().map(x => opt(x, x, l.src || (l.partId ? 'Stock on hand' : ''))).join('')}</select><select data-ch="jl" data-i="${i}" data-k="ps" aria-label="Part status" class="ps-${psOf(l)}">${PS.map(o => opt(o[0], o[1], psOf(l))).join('')}</select></div>
     <input data-in="jl" data-ch="jl" data-i="${i}" data-k="orderNo" value="${esc(l.orderNo || '')}" placeholder="Order or confirmation #" aria-label="Order number" style="margin-top:4px">` : ''}${l.type === 'fee' ? `<label class="chk small" style="margin-top:4px;font-weight:500"><input type="checkbox" data-ch="jlc" data-i="${i}" data-k="tax" ${l.tax !== false ? 'checked' : ''}> Taxable</label>` : ''}</td>
-   <td class="n"><input class="q" type="number" step="0.1" inputmode="decimal" data-in="jl" data-ch="jl" data-i="${i}" data-k="qty" value="${esc(l.qty)}" aria-label="Quantity or hours"></td>
-   <td class="n"><input class="p" type="number" step="0.01" inputmode="decimal" data-in="jl" data-ch="jl" data-i="${i}" data-k="price" value="${esc(l.price)}" aria-label="Price"></td>
-   <td class="n tot" id="lt${i}">${money((+l.qty || 0) * (+l.price || 0))}</td>
+   <td class="n" data-l="Qty or hrs"><input class="q" type="number" step="0.1" inputmode="decimal" data-in="jl" data-ch="jl" data-i="${i}" data-k="qty" value="${esc(l.qty)}" aria-label="Quantity or hours"></td>
+   <td class="n" data-l="Price"><input class="p" type="number" step="0.01" inputmode="decimal" data-in="jl" data-ch="jl" data-i="${i}" data-k="price" value="${esc(l.price)}" aria-label="Price"></td>
+   <td class="n tot" data-l="Total" id="lt${i}">${money((+l.qty || 0) * (+l.price || 0))}</td>
    <td><button class="btn sm ghost danger" data-act="rmLine" data-i="${i}" aria-label="Remove line">×</button></td></tr>`).join('')}
   </tbody></table></div>`;
 }
@@ -395,9 +408,9 @@ function totalsBox(j, t) {
   <div class="r big"><span>Total</span><span>${money(t.total)}</span></div>
   ${t.paid ? `<div class="r"><span>Paid</span><span>${money(t.paid)}</span></div>` : ''}
   ${j.invoiceNo || t.paid ? `<div class="r bal${t.balance <= 0 ? ' zero' : ''}"><span>Balance</span><span>${money(t.balance)}</span></div>` : ''}
-  ${t.parts ? `<div class="r small muted"><span>Parts profit</span><span>${money(t.parts - t.cost)}</span></div>` : ''}`;
+  ${t.parts && t.cost ? `<div class="r small muted"><span>Parts profit</span><span>${money(t.parts - t.cost)}</span></div>` : ''}`;
 }
-function saveJob(j, full) { put('jobs', j); saved(); if (full) render(true); else { const el = $('#tots'); if (el) el.innerHTML = totalsBox(j, totals(j)); } }
+function saveJob(j, full) { put('jobs', j); saved(); if (full) render(true); else { const tt = totals(j), el = $('#tots'); if (el) el.innerHTML = totalsBox(j, tt); const lt = $('#ltot'); if (lt) lt.textContent = money(tt.total); } }
 const parseCodes = s => String(s || '').toUpperCase().split(/[\s,;]+/).filter(x => /^[PBCU][0-9A-F]{4}$/.test(x));
 const dtc = c => REF.DTCS.find(d => d[0] === c);
 function addCanned(j, l) {
@@ -481,6 +494,10 @@ PAGES.board = () => {
   const nReq = S.requests.filter(r => r.status === 'new').length;
   return `<div class="top"><div><h1>Job board</h1><p>Tap a job to see its notes, progress, invoice and signed estimate.</p></div>
    <div class="row">${nReq ? `<a class="btn" href="#requests">${nReq} new request${nReq > 1 ? 's' : ''}</a>` : ''}<button class="btn pri" data-act="newJob">New job</button></div></div>
+  ${!S.jobs.length && !S.customers.length ? `<section class="panel start"><h2>Getting started</h2><ol>
+    <li><a href="#settings">Settings</a>: add the real phone number, guarantee wording and FDACS registration number. They print on every estimate and invoice.</li>
+    <li>Set your prices in the <a href="#labor">Labor guide</a> so common jobs drop onto a ticket in one tap.</li>
+    <li>Website requests show up in <a href="#requests">Requests</a>. Tap Make job, or start one yourself with New job.</li></ol></section>` : ''}
   ${G.filter(g => g[1].length || g[2]).map(g => `<section class="bsec"><h2>${g[0]} <span class="cnt">${g[1].length}</span></h2>${g[1].length ? `<div class="cards">${g[1].map(card).join('')}</div>` : empty(g[2])}</section>`).join('')}`;
 };
 
@@ -512,11 +529,12 @@ function overview(j) {
   <section class="panel"><div class="ph"><h2>${j.invoiceNo ? 'Invoice ' + j.invoiceNo : 'Estimate'}</h2>${pill(j.invoiceNo ? invStatus(j) : j.status === 'Canceled' ? 'Canceled' : 'Estimate')}</div>
    <div class="money"><div><span>Total</span><b>${money(t.total)}</b></div><div><span>Paid</span><b>${money(t.paid)}</b></div><div><span>Balance</span><b class="${t.balance > 0 ? 'owe' : 'ok'}">${money(t.balance)}</b></div></div>
    <p class="small muted">${(j.lines || []).length} line${(j.lines || []).length === 1 ? '' : 's'} · labor ${t.hours} hr · parts ${money(t.parts)}</p>
-   <div class="row"><button class="btn sm" data-act="printDoc" data-v="${j.invoiceNo ? 'Invoice' : 'Estimate'}">Print ${j.invoiceNo ? 'invoice' : 'estimate'}</button><button class="btn sm" data-act="textJob">Copy for text</button><button class="btn sm ${j.invoiceNo ? '' : 'pri'}" data-act="jobTab" data-v="ticket">${j.invoiceNo ? 'Record payment' : 'Edit lines'}</button></div></section>
+   <div class="row"><button class="btn sm" data-act="printDoc" data-v="${j.invoiceNo ? 'Invoice' : 'Estimate'}">Print ${j.invoiceNo ? 'invoice' : 'estimate'}</button><button class="btn sm" data-act="textJob">Copy for text</button><button class="btn sm" data-act="jobTab" data-v="ticket">${j.invoiceNo ? 'Record payment' : 'Edit lines'}</button>${!j.invoiceNo && (j.lines || []).length ? `<button class="btn sm pri" data-act="invoice">Create invoice</button>` : ''}</div></section>
   <section class="panel"><div class="ph"><h2>Signed estimate</h2>${j.auth ? pill('Signed') : ''}</div>
    ${j.auth ? `<img class="sig" src="${j.auth.sig}" alt="Signature of ${esc(j.auth.name)}"><p style="margin:6px 0"><b>${esc(j.auth.name)}</b> approved ${money(j.auth.total)}</p><p class="small muted">${new Date(j.auth.at).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })} · ${esc(j.auth.choice || '')}</p>
     <div class="row"><button class="btn sm" data-act="printDoc" data-v="Estimate">View signed estimate</button><button class="btn sm ghost" data-act="sign">Sign again</button></div>`
-    : `<p class="muted" style="margin-top:0">Hand the phone to the customer to review the estimate and sign before work starts.</p><button class="btn pri big" data-act="sign" ${(j.lines || []).length ? '' : 'disabled'}>Get customer signature</button>${(j.lines || []).length ? '' : '<p class="small muted">Add parts and labor first.</p>'}`}</section>
+    : `<p class="muted" style="margin-top:0">Hand the phone to the customer to review the estimate and sign before work starts.</p><button class="btn pri big" data-act="sign" ${(j.lines || []).length ? '' : 'disabled'}>Get customer signature</button>${(j.lines || []).length ? '' : '<p class="small muted">Add parts and labor first.</p>'}
+    ${j.approvedAt ? `<p class="small muted">Approved ${esc(fd(j.approvedAt))} by ${esc((j.approvedHow || 'phone').toLowerCase())}.</p>` : `<button class="btn sm ghost" data-act="approve" style="margin-top:8px">They approved by phone or text instead</button>`}`}</section>
   <section class="panel ov-photos"><div class="ph"><h2>Photos</h2><button class="btn sm" data-act="jobTab" data-v="track">All photos</button></div><div id="thumbs" class="thumbs"><p class="muted small">Loading…</p></div>
    <label class="btn sm cam" style="margin-top:10px">Take a photo<input type="file" accept="image/*" capture="environment" multiple data-ch="photo" hidden></label></section>
   </div>`;
@@ -628,7 +646,7 @@ function progBar(j) { if (!ACTIVE.includes(j.status)) return ''; const p = progr
 function jobTabs(j) {
   const p = progress(j), n = (Photos.cache[j.id] || []).length;
   const tb = (v, label) => `<button role="tab" aria-selected="${ui.jobTab === v}" class="${ui.jobTab === v ? 'on' : ''}" data-act="jobTab" data-v="${v}">${label}</button>`;
-  return `<div class="tabs" role="tablist">${tb('over', 'Overview')}${tb('track', `Work tracker <span class="cnt">${p.done}/${p.total}</span>${n ? ` · Photos <span class="cnt">${n}</span>` : ''}`)}${tb('ticket', 'Ticket and billing')}</div>`;
+  return `<div class="tabs" role="tablist">${tb('over', 'Overview')}${tb('track', `Tracker <span class="cnt">${p.done}/${p.total}</span>${n ? ` · Photos <span class="cnt">${n}</span>` : ''}`)}${tb('ticket', 'Ticket and billing')}</div>`;
 }
 function tracker(j) {
   const P = phasesFor(j), cur = P.findIndex(p => !p.done), all = P.flatMap(p => p.steps), done = all.filter(s => s.done).length;
@@ -956,8 +974,8 @@ const A = {
   },
   async signout() { if (db || user) { await firebase.auth().signOut(); } else { booted = false; showLogin(); } },
   close: closeDrawer, dimclose(el, e) { if (e.target === el) closeDrawer(); },
-  newJob() { const j = newJob(); openJob(j.id); },
-  newJobFor(el) { const j = newJob({ customerId: el.dataset.cid, vehicleId: el.dataset.vid || (S.vehicles.filter(v => v.customerId === el.dataset.cid).length === 1 ? S.vehicles.find(v => v.customerId === el.dataset.cid).id : '') }); openJob(j.id); },
+  newJob() { const j = newJob(); openJob(j.id); ui.jobTab = 'ticket'; render(true); },
+  newJobFor(el) { const j = newJob({ customerId: el.dataset.cid, vehicleId: el.dataset.vid || (S.vehicles.filter(v => v.customerId === el.dataset.cid).length === 1 ? S.vehicles.find(v => v.customerId === el.dataset.cid).id : '') }); openJob(j.id); ui.jobTab = 'ticket'; render(true); },
   openJob(el) { openJob(el.dataset.id); },
   openCust(el) { cur.customer = el.dataset.id; closeDrawer(); nav('customer'); },
   openVeh(el) { cur.vehicle = el.dataset.id; nav('vehicle'); },
@@ -996,6 +1014,8 @@ const A = {
   },
   jobTab(el) { ui.jobTab = el.dataset.v; render(true); scrollTo(0, 0); },
   sign() { signForm(byId('jobs', cur.job)); },
+  more: moreMenu,
+  menuGo(el) { closeDrawer(); nav(el.dataset.v); },
   copyRun(el) {
     const st = el.dataset.st, src = el.dataset.src, list = runLines().filter(x => psOf(x.l) === st && (x.l.src || 'No supplier picked') === src);
     const byJob = {}; list.forEach(x => { (byJob[x.j.id] = byJob[x.j.id] || { j: x.j, ls: [] }).ls.push(x.l); });
@@ -1016,7 +1036,7 @@ const A = {
   remText(el) { const v = byId('vehicles', el.dataset.id), c = byId('customers', v.customerId) || {}, it = dueFor(v).filter(d => d.status === 'Due' || d.status === 'Soon').map(d => d.name.toLowerCase()); copy(`Hi ${(c.name || '').split(' ')[0] || 'there'}, this is ${S.settings.bizName}. Your ${vehName(v.id)} is due for ${it.join(', ').replace(/, ([^,]*)$/, ' and $1')}. We come to you. Reply here or call ${S.settings.phone} to set a time.`); },
   reminded(el) { const v = byId('vehicles', el.dataset.id); v.remindedAt = today(); put('vehicles', v); render(true); },
   backup() { download(`accufix-backup-${today()}.json`, JSON.stringify(S, null, 1), 'application/json'); },
-  wipe(el) { if (!ui.wipeArm) { ui.wipeArm = true; render(true); return; } ui.wipeArm = false; COLS.forEach(c => S[c] = []); S.settings = { ...DEF }; saveLocal(); render(true); toast('All data erased'); },
+  wipe(el) { if (!ui.wipeArm) { ui.wipeArm = true; render(true); return; } ui.wipeArm = false; COLS.forEach(c => S[c] = []); S.settings = { ...DEF }; S.labor = REF.LABOR.map(l => ({ id: uid(), ...l })); saveLocal(); render(true); toast('All data erased'); },
   reseed() { seed(); saveLocal(); render(true); toast('Sample data loaded'); },
   csvInv() { download(`accufix-invoices-${today()}.csv`, csv([['Invoice', 'Date', 'RO', 'Customer', 'Vehicle', 'Type', 'Labor', 'Parts', 'Fees', 'Supplies', 'Tax', 'Total', 'Paid', 'Balance', 'Status']].concat(invoiced().map(j => { const t = totals(j); return [j.invoiceNo, j.invoiceDate, j.no, custName(j.customerId), vehName(j.vehicleId), j.kind, t.labor, t.parts, t.fees, t.supplies, t.tax, t.total, t.paid, t.balance, invStatus(j)]; }))), 'text/csv'); },
   csvCust() { download(`accufix-customers-${today()}.csv`, csv([['Name', 'Phone', 'Email', 'Address', 'Vehicles', 'Notes']].concat(S.customers.map(c => [c.name, c.phone, c.email, c.address, S.vehicles.filter(v => v.customerId === c.id).map(v => vehName(v.id)).join('; '), c.notes]))), 'text/csv'); },
@@ -1027,7 +1047,7 @@ const IN = {
   custQ(el) { ui.custQ = el.value; const sel = el.selectionStart; render(true); const n = $('[data-in="custQ"]'); n.focus(); n.setSelectionRange(sel, sel); },
   partQ(el) { ui.partQ = el.value; const sel = el.selectionStart; render(true); const n = $('[data-in="partQ"]'); n.focus(); n.setSelectionRange(sel, sel); },
   dtcQ(el) { ui.dtcQ = el.value; $('#dtcList').innerHTML = dtcList(); },
-  jl(el) { const j = byId('jobs', cur.job), l = j.lines[+el.dataset.i]; l[el.dataset.k] = el.value; const c = $('#lt' + el.dataset.i); if (c) c.textContent = money((+l.qty || 0) * (+l.price || 0)); $('#tots').innerHTML = totalsBox(j, totals(j)); }
+  jl(el) { const j = byId('jobs', cur.job), l = j.lines[+el.dataset.i]; l[el.dataset.k] = el.value; const c = $('#lt' + el.dataset.i); if (c) c.textContent = money((+l.qty || 0) * (+l.price || 0)); const tt = totals(j); $('#tots').innerHTML = totalsBox(j, tt); const lt = $('#ltot'); if (lt) lt.textContent = money(tt.total); }
 };
 const CH = {
   runPs(el) { const [jid, lid] = el.dataset.id.split('|'), j = byId('jobs', jid), l = (j.lines || []).find(x => x.id === lid); if (!l) return; l.ps = el.value; put('jobs', j); render(true); },
