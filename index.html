@@ -2,214 +2,247 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Accufix Auto</title>
-<meta name="description" content="Accufix Auto: mobile auto body, mechanical and maintenance service in Jacksonville, FL. We come to you.">
+<meta name="description" content="Accufix Auto: mobile auto body, mechanical and maintenance service in Jacksonville, FL. We come to you. Call (904) 333-6070.">
+<meta name="theme-color" content="#0a0c0f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23c8202f%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-family=%27Arial%27 font-weight=%27900%27 font-size=%2720%27 fill=%27white%27 text-anchor=%27middle%27%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Saira:wght@300;400;500&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion: a mobile repair business's whole website, confident and plain-spoken
-   IDEA the service van and the logo's checkered strip: the shop that comes to your driveway
-   PICTURE a red Accufix van pulled up beside a car with its hood open in a driveway
-   COLOUR tool-chest red field, logo black, white; checkered strip as the brand mark; signal yellow only on the main action
-   TYPE Saira Condensed (shop-sign lettering) + Barlow
-   LAYOUT laptop: title and actions across the top of the red band, driveway scene full width beneath; phone: title, scene, actions */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121518);--ink:light-dark(#15191d,#eef0f2);--soft:light-dark(#4a535c,#b4bcc4);--red:#c8202f;--redk:#8f1520;--steel:light-dark(#f1f2f4,#1c2126);--line:light-dark(#d9dde1,#2e353c);--sig:#ffd23f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE occasion: a premium mobile repair brand, quiet confidence, after-hours showroom
+   IDEA a car under studio lights in a dark showroom: rim light, reflective floor, light trails
+   PICTURE a sleek coupe drawn in light, layered (floor grid, trails, car, glow) so it moves in parallax
+   COLOUR near-black graphite, steel text, one Accufix red as the rim light and every main action
+   TYPE Saira Condensed for headlines and figures, Saira Light for the quiet lines, Barlow for reading
+   LAYOUT laptop: full-screen scene, headline in the upper-left sky, car across the floor; phone: headline, car, buttons */
+:root{color-scheme:dark;--bg:#0a0c0f;--bg2:#101318;--card:#14181e;--line:#232a32;--ink:#eef1f4;--soft:#9aa5af;--dim:#6c7782;--red:#e0202f;--redg:#ff3a48}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:84px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Saira Condensed",Impact,sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
-h2{font-size:clamp(32px,4.5vw,48px);font-weight:800}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Saira Condensed",Impact,sans-serif;line-height:1.02;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(36px,5vw,56px);font-weight:700}
 h3{font-size:24px;font-weight:600}
 a{color:inherit}
-.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.band{padding-block:clamp(56px,8vw,112px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-.check{height:14px;background:repeating-conic-gradient(#15191d 0 25%,#fff 0 50%) 0 0/14px 14px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:6px;font:600 17px Barlow,sans-serif;text-decoration:none;border:2px solid currentColor;cursor:pointer;background:none;color:inherit}
-.btn.go{background:var(--sig);color:#15191d;border-color:var(--sig)}
-.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.seg input:focus-visible+span{outline:3px solid var(--sig);outline-offset:2px}
+.lite{font-family:Saira,sans-serif;font-weight:300;color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font:600 17px Barlow,sans-serif;text-decoration:none;border:1px solid #ffffff33;color:var(--ink);background:#ffffff08;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.btn:hover{border-color:#ffffff66;background:#ffffff12}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 10px 40px -10px #e0202fcc}
+.btn.go:hover{background:var(--redg);transform:translateY(-1px)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.seg input:focus-visible+span,a:focus-visible{outline:2px solid #6cc7ff;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 
 <style>
-.nav{position:sticky;top:0;z-index:5;background:#fff;color:#15191d}
-.nav .wrap{display:flex;align-items:center;gap:6px 24px;flex-wrap:wrap;min-height:66px;padding:8px max(5vw,16px)}
-.logo{display:flex;align-items:center;margin-right:auto;text-decoration:none}
-.logo img{height:46px;width:auto;display:block}
-.logo .txt{font:800 30px "Saira Condensed",sans-serif;line-height:1}
-.logo .txt i{font-style:normal;color:var(--red)}
-.links{display:flex;gap:4px 20px;flex-wrap:wrap}
-.links a{text-decoration:none;font-weight:500;padding:8px 0}
-.links a:hover{text-decoration:underline;text-underline-offset:4px}
-.navtel{font-weight:600;white-space:nowrap;text-decoration:none;color:var(--red)}
-.links a.staff{color:#56606a;font-size:14px;border:1.5px solid #d9dde1;border-radius:6px;padding:4px 10px;align-self:center}
-@media(max-width:600px){.links{gap:2px 16px;font-size:15px;order:3;width:100%}.navtel{font-size:15px}.logo img{height:38px}}
+.nav{position:fixed;inset:0 0 auto 0;z-index:20;transition:background .3s,border-color .3s;border-bottom:1px solid transparent;padding-top:env(safe-area-inset-top,0px)}
+.nav.solid{background:#0a0c0fe6;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;min-height:72px;padding:8px max(5vw,16px)}
+.logo{font:800 26px "Saira Condensed",sans-serif;text-decoration:none;margin-right:auto;white-space:nowrap;letter-spacing:.01em}
+.logo i{font-style:normal;color:var(--red)}
+.links{display:flex;gap:4px 26px;flex-wrap:wrap;align-items:center}
+.links a{text-decoration:none;color:var(--soft);font-weight:500;font-size:16px;padding:6px 0}
+.links a:hover{color:var(--ink)}
+.links a.staff{border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:14px}
+.navtel{font-weight:600;white-space:nowrap;text-decoration:none;color:var(--ink)}
+@media(max-width:760px){.links{display:none}.navtel{font-size:15px}}
 </style>
-<header class="nav">
+<header class="nav" id="nav">
   <div class="wrap">
-    <a class="logo" href="#top" aria-label="Accufix Auto home"><span class="txt">ACCUFIX <i>AUTO</i></span></a>
+    <a class="logo" href="#top" aria-label="Accufix Auto home">ACCUFIX <i>AUTO</i></a>
     <nav class="links" aria-label="Sections"><a href="#services">Services</a><a href="#how">How it works</a><a href="#area">Area and hours</a><a href="#book">Request service</a><a href="admin/" class="staff">Staff login</a></nav>
     <a class="navtel" href="tel:+19043336070">(904) 333-6070</a>
   </div>
-  <div class="check"></div>
 </header>
 
 <style>
-.hero{background:var(--red);color:#fff;padding-bottom:0}
-.hero .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 48px;align-items:end}
-.hero h1{font-size:clamp(44px,7vw,80px);font-weight:800}
-.hero p{margin:14px 0 0;font-size:19px;max-width:34em;color:#ffe9eb}
-.acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}
-.acts .btn:not(.go){color:#fff}
-.scene{position:relative;height:clamp(240px,36vw,440px);margin-top:clamp(24px,3vw,40px)}
-.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.van{animation:drive 1.8s cubic-bezier(.25,.8,.25,1) .2s both}
-@keyframes drive{from{transform:translateX(420px)}to{transform:none}}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#15191d;color:#fff}
-.facts div{padding:16px max(2vw,16px);border-right:1px solid #ffffff2e}
-.facts div:last-child{border:0}
-.facts b{display:block;font:600 22px "Saira Condensed",sans-serif}
-.facts span{font-size:15px;color:#c9d0d6}
-@media(max-width:760px){.hero .top{grid-template-columns:minmax(0,1fr)}.acts{justify-content:flex-start;order:3}.facts{grid-template-columns:minmax(0,1fr)}.facts div{border-right:0;border-bottom:1px solid #ffffff2e}}
+.hero{position:relative;min-height:max(640px,100svh);overflow:hidden;background:radial-gradient(120% 80% at 70% 15%,#1b2430 0%,#0d1116 45%,#0a0c0f 75%)}
+.layer{position:absolute;inset:0;will-change:transform}
+.layer svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.copy{position:relative;z-index:5;padding:calc(120px + env(safe-area-inset-top,0px)) max(5vw,16px) 0;max-width:1240px;margin:0 auto}
+.copy h1{font-size:clamp(46px,6.4vw,92px);font-weight:800;max-width:13ch;line-height:.95}
+@media(min-width:761px){#carg{transform:translate(420px,250px) scale(.72)}}
+.copy h1 em{font-style:normal;color:transparent;background:linear-gradient(90deg,#fff 0%,#c9d3dc 60%,#7f8a95 100%);-webkit-background-clip:text;background-clip:text}
+.copy p{font:300 clamp(18px,1.6vw,21px)/1.5 Saira,sans-serif;color:#c3ccd4;max-width:34em;margin:22px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.trail{stroke-dasharray:120 900;animation:trail 6s linear infinite}
+.trail:nth-child(2){animation-duration:8s;animation-delay:-3s}
+.trail:nth-child(3){animation-duration:10s;animation-delay:-6s}
+@keyframes trail{from{stroke-dashoffset:0}to{stroke-dashoffset:1020}}
+.scroll{position:absolute;left:50%;bottom:22px;z-index:5;transform:translateX(-50%);color:var(--dim);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none}
+.scroll i{width:1px;height:34px;background:linear-gradient(#fff0,#9aa5af)}
+@media(max-width:760px){.copy{padding-top:104px;padding-bottom:190px}.scroll{display:none}}
 </style>
-<section class="band hero" id="top">
-  <div class="wrap top">
-    <div>
-      <h1>We bring the shop to your driveway.</h1>
-      <p>Mobile body work, mechanical repairs and regular maintenance at your home or job site around Jacksonville. You approve every job before we pick up a wrench.</p>
-    </div>
-    <div class="acts">
-      <a class="btn go" href="#book">Request service</a>
-      <a class="btn" href="tel:+19043336070">Call (904) 333-6070</a>
-    </div>
-  </div>
-  <div class="scene" role="img" aria-label="A red Accufix Auto service van parked in a driveway beside a car with its hood open">
-    <svg viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax slice">
+<section class="hero" id="top">
+  <!-- far layer: showroom floor grid and horizon glow -->
+  <div class="layer" data-depth="0.15" aria-hidden="true">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
       <defs>
-        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ede4"/><stop offset="1" stop-color="#ddd3c6"/></linearGradient>
-        <linearGradient id="drive" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b6b0"/><stop offset="1" stop-color="#8f8c86"/></linearGradient>
-        <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf0"/><stop offset="1" stop-color="#a9b3bb"/></linearGradient>
-        <linearGradient id="vanb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e03142"/><stop offset="1" stop-color="#a8182a"/></linearGradient>
-        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fd3f5"/><stop offset="1" stop-color="#3d6a8c"/></linearGradient>
-        <pattern id="chk" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#fff"/><rect width="12" height="12" fill="#15191d"/><rect x="12" y="12" width="12" height="12" fill="#15191d"/></pattern>
-        <g id="wheel"><circle r="40" fill="#15191d"/><circle r="24" fill="#8d979f"/><circle r="24" fill="none" stroke="#c9d0d6" stroke-width="3"/><circle r="7" fill="#3b4248"/></g>
+        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11161c"/><stop offset="1" stop-color="#07090b"/></linearGradient>
+        <radialGradient id="spot" cx="0.62" cy="0.62" r="0.5"><stop offset="0" stop-color="#e0202f" stop-opacity=".28"/><stop offset=".5" stop-color="#e0202f" stop-opacity=".06"/><stop offset="1" stop-color="#e0202f" stop-opacity="0"/></radialGradient>
+        <linearGradient id="hz" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6cc7ff" stop-opacity="0"/><stop offset=".5" stop-color="#cfe9ff" stop-opacity=".55"/><stop offset="1" stop-color="#6cc7ff" stop-opacity="0"/></linearGradient>
       </defs>
-      <rect width="1200" height="460" fill="url(#wall)"/>
-      <rect x="0" y="0" width="1200" height="40" fill="#cfc4b6"/>
-      <rect x="40" y="96" width="560" height="300" fill="#ece7df" stroke="#c4baad" stroke-width="6"/>
-      <g id="slats" stroke="#c9c0b4" stroke-width="3"></g>
-      <rect x="700" y="120" width="90" height="110" fill="#8bbfe0" stroke="#c4baad" stroke-width="6"/>
-      <path d="M745 120v110M700 175h90" stroke="#c4baad" stroke-width="5"/>
-      <rect y="392" width="1200" height="68" fill="url(#drive)"/>
-      <path d="M300 392 L250 460 M760 392 L800 460" stroke="#a3a09a" stroke-width="3"/>
-      <ellipse cx="330" cy="400" rx="260" ry="12" fill="#000" opacity=".2"/>
-      <g transform="translate(-260 110)">
-        <path d="M372 286 L372 236 Q378 210 412 205 L512 195 Q556 146 612 140 L728 140 Q772 144 800 190 L838 200 Q858 206 858 232 L858 286Z" fill="url(#body)"/>
-        <path d="M372 262 L858 262" stroke="#8a949c" stroke-width="2"/>
-        <path d="M534 192 Q566 154 612 150 L668 150 L668 192Z" fill="url(#glass)"/>
-        <path d="M682 150 L726 150 Q760 153 786 192 L682 192Z" fill="url(#glass)"/>
-        <rect x="672" y="150" width="8" height="42" fill="#c3cbd1"/>
-        <path d="M802 192 L880 108 L892 116 L818 198Z" fill="#cfd6dc"/><path d="M802 192 L880 108 L884 112 L808 196Z" fill="#f4f6f8"/>
-        <rect x="372" y="244" width="22" height="10" rx="3" fill="#c8202f"/><rect x="840" y="236" width="18" height="12" rx="3" fill="#ffd23f"/>
-        <path d="M408 286 A54 54 0 0 1 516 286Z M712 286 A54 54 0 0 1 820 286Z" fill="#3b4248"/>
-        <use href="#wheel" x="462" y="290"/><use href="#wheel" x="766" y="290"/>
-      </g>
-      <g><rect x="604" y="352" width="66" height="40" rx="4" fill="#c8202f"/><rect x="604" y="352" width="66" height="8" rx="3" fill="#e04452"/><rect x="624" y="342" width="26" height="12" rx="4" fill="none" stroke="#15191d" stroke-width="5"/></g>
-      <g class="van">
-        <ellipse cx="900" cy="402" rx="250" ry="12" fill="#000" opacity=".22"/>
-        <path d="M680 392 L680 196 Q682 166 718 164 L968 164 Q996 166 1014 194 L1084 280 Q1118 290 1118 322 L1118 392Z" fill="url(#vanb)"/>
-        <path d="M978 178 Q998 180 1012 202 L1062 276 L978 276Z" fill="url(#glass)"/>
-        <rect x="904" y="184" width="58" height="70" rx="4" fill="url(#glass)"/>
-        <path d="M968 176 L968 392" stroke="#8f1520" stroke-width="3"/>
-        <rect x="680" y="300" width="438" height="24" fill="url(#chk)"/>
-        <text x="700" y="248" font-family="Saira Condensed, Impact, sans-serif" font-weight="800" font-size="58" fill="#fff">ACCUFIX</text>
-        <text x="702" y="284" font-family="Saira Condensed, Impact, sans-serif" font-weight="600" font-size="28" fill="#ffd9dc">AUTO · MOBILE SERVICE</text>
-        <rect x="1100" y="330" width="18" height="14" rx="3" fill="#ffd23f"/>
-        <path d="M720 392 A56 56 0 0 1 832 392Z M1000 392 A56 56 0 0 1 1112 392Z" fill="#15191d"/>
-        <use href="#wheel" x="776" y="394"/><use href="#wheel" x="1056" y="394"/>
+      <rect y="560" width="1600" height="340" fill="url(#floor)"/>
+      <rect width="1600" height="900" fill="url(#spot)"/>
+      <g id="grid" stroke="#9fb4c8" stroke-opacity=".08" stroke-width="1"></g>
+      <rect x="0" y="559" width="1600" height="2" fill="url(#hz)"/>
+    </svg>
+  </div>
+  <!-- light trails -->
+  <div class="layer" data-depth="0.3" aria-hidden="true">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+      <defs><linearGradient id="tr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e0202f" stop-opacity="0"/><stop offset="1" stop-color="#ff4d5b"/></linearGradient>
+      <linearGradient id="tw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfe9ff" stop-opacity="0"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>
+      <g fill="none" stroke-width="2" stroke-linecap="round">
+        <path class="trail" d="M-100 700 C 400 690, 900 705, 1700 680" stroke="url(#tr)"/>
+        <path class="trail" d="M-100 760 C 500 745, 1000 770, 1700 735" stroke="url(#tw)" stroke-opacity=".5"/>
+        <path class="trail" d="M-100 820 C 600 805, 1100 830, 1700 800" stroke="url(#tr)" stroke-opacity=".7"/>
       </g>
     </svg>
   </div>
+  <!-- the car, drawn in light, with its floor reflection -->
+  <div class="layer" data-depth="0.5" role="img" aria-label="A sleek coupe in a dark showroom, outlined by a red rim light">
+    <svg id="carsvg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b333d"/><stop offset=".55" stop-color="#151a20"/><stop offset="1" stop-color="#0b0e12"/></linearGradient>
+        <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".2" stop-color="#cfe9ff" stop-opacity=".5"/><stop offset=".55" stop-color="#ff4d5b" stop-opacity=".15"/><stop offset="1" stop-color="#e0202f" stop-opacity=".95"/></linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4654"/><stop offset=".5" stop-color="#121820"/><stop offset="1" stop-color="#0b0f14"/></linearGradient>
+        <linearGradient id="beamL" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#eaf6ff" stop-opacity=".55"/><stop offset="1" stop-color="#eaf6ff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <mask id="refl"><rect x="0" y="640" width="1600" height="260" fill="url(#fade)"/></mask>
+        <filter id="glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+        <g id="car">
+          <path id="shell" d="M330 620 C338 588 380 566 470 556 L600 544 C690 494 770 452 900 444 L1060 442 C1150 446 1220 486 1290 532 L1380 546 C1440 554 1480 576 1490 606 L1494 622 C1494 636 1484 644 1468 644 L1356 644 A92 92 0 0 0 1172 644 L688 644 A92 92 0 0 0 504 644 L356 644 C340 644 330 636 330 620 Z" fill="url(#body)"/>
+          <path d="M640 542 C700 498 775 462 900 456 L1052 455 C1125 458 1185 496 1236 534 Z" fill="url(#glass)" stroke="#5a6877" stroke-opacity=".5"/>
+          <path d="M930 457 L922 540" stroke="#0a0d11" stroke-width="10"/>
+          <path d="M350 600 C620 584 1080 580 1480 594" fill="none" stroke="#cfe9ff" stroke-opacity=".28" stroke-width="2"/>
+          <path d="M600 600 L610 640 M1010 598 L1004 640" stroke="#05070a" stroke-width="2" opacity=".7"/>
+          <rect x="980" y="574" width="44" height="5" rx="2.5" fill="#7d8a97" opacity=".7"/>
+          <use href="#wheel" x="596" y="644"/>
+          <use href="#wheel" x="1264" y="644"/>
+        </g>
+        <g id="wheel">
+            <circle r="84" fill="#07090c"/>
+            <circle r="66" fill="#1a2028" stroke="#56626e" stroke-width="2"/>
+            <g stroke="#8b97a3" stroke-width="7" stroke-linecap="round" id="spokes"></g>
+            <circle r="16" fill="#2a323c" stroke="#9aa5af" stroke-width="2"/>
+            <path d="M-46 -24 A52 52 0 0 1 -14 -50" stroke="#e0202f" stroke-width="14" fill="none" stroke-linecap="round"/>
+          </g>
+      </defs>
+      <g id="carg">
+      <ellipse cx="910" cy="652" rx="640" ry="26" fill="#000" opacity=".7"/>
+      <g mask="url(#refl)"><use href="#car" transform="matrix(1 0 0 -1 0 1290)"/></g>
+      <use href="#car"/>
+      <use href="#shell" fill="none" stroke="url(#rim)" stroke-width="2.4"/>
+      <use href="#shell" fill="none" stroke="url(#rim)" stroke-width="10" opacity=".35" filter="url(#glow)"/>
+      <path d="M340 594 L378 584" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+      <path d="M340 594 L378 584" stroke="#bfe6ff" stroke-width="18" stroke-linecap="round" opacity=".5" filter="url(#glow)"/>
+      <path d="M338 590 L60 540 L60 690 Z" fill="url(#beamL)" opacity=".45"/>
+      <path d="M1450 574 L1486 590" stroke="#ff2a3a" stroke-width="7" stroke-linecap="round"/>
+      <path d="M1450 574 L1486 590" stroke="#ff2a3a" stroke-width="20" stroke-linecap="round" opacity=".55" filter="url(#glow)"/>
+      </g>
+    </svg>
+  </div>
+  <div class="copy">
+    <h1>Precision repair, <em>delivered to your driveway.</em></h1>
+    <p>Body work, mechanical repair and maintenance, done right where your car is parked anywhere around Jacksonville. You approve every price before we start.</p>
+    <div class="acts"><a class="btn go" href="#book">Request service</a><a class="btn" href="tel:+19043336070">Call (904) 333-6070</a></div>
+  </div>
+  <a class="scroll" href="#services" aria-label="Scroll to services">Scroll<i></i></a>
 </section>
-<div class="check" aria-hidden="true"></div>
-<div class="facts"><div><b>We come to you</b><span>Home, work or wherever the car is sitting</span></div><div><b>Body, mechanical, maintenance</b><span>Cars, light trucks and SUVs, foreign and domestic</span></div><div><b>Free written estimates</b><span>You approve the price before work starts</span></div></div>
 
 <style>
-.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px}
-.grp{border:2px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
-.grp header{background:#15191d;color:#fff;padding:18px 20px;display:flex;align-items:center;gap:14px}
-.grp header svg{width:40px;height:40px;flex:none}
-.grp header p{margin:2px 0 0;font-size:15px;color:#c9d0d6}
-.grp ul{list-style:none;margin:0;padding:6px 20px 20px;flex:1}
-.grp li{padding:12px 0;border-bottom:1px solid var(--line)}
-.grp li:last-child{border:0}
+.strip{border-block:1px solid var(--line);background:var(--bg2)}
+.strip .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.strip div{padding:26px max(2vw,16px);border-right:1px solid var(--line)}
+.strip div:last-child{border:0}
+.strip b{display:block;font:700 26px "Saira Condensed",sans-serif}
+.strip span{font-size:15px;color:var(--soft)}
+@media(max-width:900px){.strip .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.strip div:nth-child(2){border-right:0}.strip div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media(max-width:480px){.strip .wrap{grid-template-columns:minmax(0,1fr)}.strip div{border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+<div class="strip"><div class="wrap">
+  <div><b>We come to you</b><span>Home, work, or wherever it's parked</span></div>
+  <div><b>Free written estimates</b><span>You approve the price first</span></div>
+  <div><b>Sign from your phone</b><span>Estimates by text, no paperwork</span></div>
+  <div><b>Foreign and domestic</b><span>Cars, light trucks and SUVs</span></div>
+</div></div>
+
+<style>
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 40px;margin-bottom:40px}
+.head p{margin:0;max-width:30em}
+.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.grp{position:relative;border-radius:18px;padding:1px;background:linear-gradient(160deg,#3a4552,#161b21 40%,#161b21 70%,#e0202f55);display:flex}
+.grp>div{border-radius:17px;background:linear-gradient(180deg,#151a20,#0e1115);padding:28px 26px 26px;display:flex;flex-direction:column;width:100%}
+.grp svg{width:44px;height:44px;margin-bottom:18px}
+.grp h3{font-size:32px}
+.grp .sub{color:var(--soft);margin:4px 0 14px}
+.grp ul{list-style:none;margin:0 0 22px;padding:0;flex:1}
+.grp li{padding:11px 0;border-top:1px solid var(--line)}
 .grp li b{display:block;font-weight:600}
-.grp li span{color:var(--soft);font-size:15px}
-.grp a.btn{margin:0 20px 20px;border-color:var(--red);color:var(--red)}
-.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 32px}
-.head p{margin:0;max-width:30em;color:var(--soft)}
-.note{font-size:14px;color:var(--soft);margin:14px 0 0}
-@media(max-width:900px){.groups{grid-template-columns:minmax(0,1fr)}}
+.grp li span{font-size:15px;color:var(--soft)}
+.grp .btn{align-self:flex-start}
+@media(max-width:960px){.groups{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" id="services">
   <div class="wrap">
-    <div class="head"><h2>Three kinds of service</h2><p>Pick the one that fits when you request service. Not sure? Choose the closest and tell us what you're noticing.</p></div>
+    <div class="head"><h2>Three kinds of service</h2><p class="lite">Pick the one that fits when you request service. Not sure? Choose the closest and tell us what you're noticing.</p></div>
     <div class="groups" id="groups"></div>
   </div>
 </section>
 
 <style>
-.how{background:var(--steel)}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:32px 0 0;padding:0;counter-reset:s}
-.steps li{list-style:none;position:relative;padding-top:64px}
-.steps li::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:0;width:48px;height:48px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:800 26px "Saira Condensed",sans-serif}
-.steps li::after{content:"";position:absolute;top:23px;left:58px;right:-14px;height:3px;background:var(--red);opacity:.35}
-.steps li:last-child::after{display:none}
-.steps p{margin:8px 0 0;color:var(--soft);font-size:16px}
-@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps li::after{display:none}}
-@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
+.how{background:linear-gradient(180deg,var(--bg),var(--bg2))}
+.steps{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin:44px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps::before{content:"";position:absolute;left:28px;right:28px;top:27px;height:2px;background:linear-gradient(90deg,#e0202f,#e0202f33 60%,#ffffff1a)}
+.steps li{position:relative;padding-top:78px}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:0;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:700 24px "Saira Condensed",sans-serif;background:#0a0c0f;border:1px solid #e0202f;box-shadow:0 0 30px -6px #e0202f}
+.steps p{margin:10px 0 0;color:var(--soft)}
+@media(max-width:900px){.steps{grid-template-columns:minmax(0,1fr)}.steps::before{left:27px;right:auto;top:28px;bottom:28px;width:2px;height:auto;background:linear-gradient(#e0202f,#ffffff1a)}.steps li{padding:0 0 0 84px;min-height:56px}}
 </style>
 <section class="band how" id="how">
   <div class="wrap">
     <h2>How mobile service works</h2>
     <ol class="steps">
-      <li><h3>Request service</h3><p>Choose body, mechanical or maintenance, and tell us the vehicle and what's going on.</p></li>
-      <li><h3>Get a price</h3><p>We call back with a written estimate for parts and labor. Nothing starts until you say yes.</p></li>
-      <li><h3>We come to you</h3><p>The van shows up at your home or job site with the parts and tools for the job.</p></li>
+      <li><h3>Request service</h3><p>Pick body, mechanical or maintenance, and tell us the vehicle and what's going on.</p></li>
+      <li><h3>Approve the price</h3><p>We text you a written estimate for parts and labor. Review it and sign right on your phone.</p></li>
+      <li><h3>We come to you</h3><p>We show up at your home or job site with the parts and tools for the job.</p></li>
       <li><h3>Back on the road</h3><p>We walk you through what was done and hand back any old parts you want to see.</p></li>
     </ol>
   </div>
 </section>
 
 <style>
-.area .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 56px;align-items:start}
-.hours{width:100%;border-collapse:collapse;margin-top:20px;font-size:17px}
-.hours td{padding:12px 0;border-bottom:1px solid var(--line)}
+.area .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px 64px;align-items:start}
+.towns{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0;padding:0;list-style:none}
+.towns li{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#ffffff06;color:#cfd6dc}
+.big{font:700 clamp(30px,3.4vw,40px) "Saira Condensed",sans-serif;margin:30px 0 6px}
+.big a{text-decoration:none}
+.panel{border:1px solid var(--line);border-radius:18px;padding:26px;background:var(--card)}
+.open{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-weight:600;padding:6px 14px;border-radius:999px;background:#ffffff0a;font-size:15px}
+.open::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dot,#9aa5af);box-shadow:0 0 10px var(--dot,#9aa5af)}
+.hours{width:100%;border-collapse:collapse;margin-top:18px}
+.hours td{padding:11px 0;border-bottom:1px solid var(--line);color:#cfd6dc}
 .hours td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.hours tr.today td{font-weight:600;color:var(--red)}
-.open{display:inline-block;margin-top:14px;font-weight:600;padding:6px 12px;border-radius:99px;background:var(--steel)}
-.towns{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0;padding:0;list-style:none}
-.towns li{padding:8px 14px;border-radius:99px;border:2px solid var(--line);font-weight:500}
-.where p{margin:16px 0 0}
-.where .big{font:600 28px "Saira Condensed",sans-serif;margin-top:20px}
-@media(max-width:760px){.area .grid{grid-template-columns:minmax(0,1fr)}}
+.hours tr:last-child td{border:0}
+.hours tr.today td{color:#fff;font-weight:600}
+@media(max-width:860px){.area .grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band area" id="area">
   <div class="wrap grid">
-    <div class="where">
-      <h2>Where we go</h2>
-      <p>Based in Jacksonville and covering most of the surrounding area. Outside the list? Ask anyway.</p>
-      <ul class="towns" id="towns"></ul>
-      <p class="big"><a href="tel:+19043336070" style="text-decoration:none">(904) 333-6070</a></p>
-      <p>Prefer text? Send a photo of the damage, the warning light, or a video of the noise and we'll tell you what to expect.</p>
-    </div>
     <div>
-      <h2>Hours</h2>
+      <h2>Where we go</h2>
+      <p class="lite" style="margin:12px 0 0;max-width:32em">Based in Jacksonville and covering most of the surrounding area. Outside the list? Ask anyway.</p>
+      <ul class="towns" id="towns"></ul>
+      <p class="big"><a href="tel:+19043336070">(904) 333-6070</a></p>
+      <p class="lite" style="margin:0">Prefer text? Send a photo of the damage or the warning light and we'll tell you what to expect.</p>
+    </div>
+    <div class="panel">
+      <h3 style="font-size:30px">Hours</h3>
       <span class="open" id="openNow">Checking today's hours</span>
       <table class="hours"><tbody id="hrs"></tbody></table>
     </div>
@@ -217,34 +250,36 @@ a{color:inherit}
 </section>
 
 <style>
-.book{background:var(--red);color:#fff}
-.book .grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:32px 56px}
-.book p{color:#ffe9eb}
-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;background:var(--bg);color:var(--ink);padding:24px;border-radius:8px}
-label,legend{display:grid;gap:6px;font-weight:600;font-size:15px}
+.book{position:relative;overflow:hidden;background:radial-gradient(70% 90% at 100% 0%,#e0202f2a,#0a0c0f 60%)}
+.book .grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px 64px;align-items:start}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:28px;border-radius:20px;background:#111519cc;border:1px solid var(--line);backdrop-filter:blur(10px)}
+label,legend{display:grid;gap:7px;font-weight:600;font-size:14px;color:#c3ccd4}
 fieldset{border:0;margin:0;padding:0;grid-column:1/-1;min-width:0}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
 .seg label{display:block;cursor:pointer}
 .seg input{position:absolute;opacity:0;pointer-events:none}
-.seg span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:6px 10px;border:2px solid var(--line);border-radius:6px;font:600 17px Barlow,sans-serif}
-.seg input:checked+span{background:#15191d;color:#fff;border-color:#15191d}
-input:not([type=radio]),select,textarea{font:16px Barlow,sans-serif;padding:12px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:48px;width:100%}
+.seg span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:54px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;font:600 16px Barlow,sans-serif;color:var(--soft);background:#0c0f13;transition:all .2s}
+.seg input:checked+span{border-color:var(--red);color:#fff;background:#e0202f1f;box-shadow:inset 0 0 0 1px var(--red)}
+input:not([type=radio]),select,textarea{font:16px Barlow,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#0b0e12;color:var(--ink);min-height:50px;width:100%}
+input::placeholder,textarea::placeholder{color:#5f6a75}
+input[type=date]{color-scheme:dark}
 textarea{min-height:110px;resize:vertical}
 .full{grid-column:1/-1}
-.out{grid-column:1/-1;display:none;background:var(--steel);border-radius:6px;padding:16px}
+.out{grid-column:1/-1;display:none;background:#0b0e12;border:1px solid var(--line);border-radius:12px;padding:16px}
 .out.on{display:block}
-.out pre{white-space:pre-wrap;font:15px/1.5 Barlow,sans-serif;margin:0 0 12px}
-.err{color:var(--red);font-size:15px;min-height:1.2em;grid-column:1/-1;margin:0}
-form .btn.go{border-color:var(--red);background:var(--red);color:#fff;width:100%}
-@media(max-width:760px){.book .grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){form{grid-template-columns:minmax(0,1fr);padding:18px}.seg span{font-size:15px}}
+.out pre{white-space:pre-wrap;font:15px/1.5 Barlow,sans-serif;margin:0 0 12px;color:#dfe5ea}
+.err{color:#ff6b76;font-size:15px;min-height:1.2em;grid-column:1/-1;margin:0}
+form .go{width:100%}
+@media(max-width:860px){.book .grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){form{grid-template-columns:minmax(0,1fr);padding:18px}.seg span{font-size:14px}}
 </style>
 <section class="band book" id="book">
   <div class="wrap grid">
     <div>
       <h2>Request service</h2>
-      <p>Tell us what kind of service you need, the vehicle, and where it's parked. We'll call you back with a price and a time.</p>
-      <p>Need it today? Calling is fastest: <a href="tel:+19043336070" style="white-space:nowrap">(904) 333-6070</a></p>
+      <p class="lite" style="margin:14px 0 0">Tell us the kind of service, the vehicle and where it's parked. We'll text you a price you can approve from your phone, and a time.</p>
+      <p class="big" style="font-size:28px"><a href="tel:+19043336070">(904) 333-6070</a></p>
+      <p class="lite" style="margin:0">Need it today? Calling is fastest.</p>
     </div>
     <form id="f" novalidate>
       <fieldset>
@@ -252,7 +287,7 @@ form .btn.go{border-color:var(--red);background:var(--red);color:#fff;width:100%
         <div class="seg">
           <label><input type="radio" name="kind" id="k-body" value="Body"><span>Body</span></label>
           <label><input type="radio" name="kind" id="k-mech" value="Mechanical" checked><span>Mechanical</span></label>
-          <label><input type="radio" name="kind" id="k-maint" value="Regular maintenance"><span>Regular maintenance</span></label>
+          <label><input type="radio" name="kind" id="k-maint" value="Regular maintenance"><span>Maintenance</span></label>
         </div>
       </fieldset>
       <label class="full">What do you need?<select id="sv"></select></label>
@@ -264,22 +299,25 @@ form .btn.go{border-color:var(--red);background:var(--red);color:#fff;width:100%
       <label>Preferred day<input id="dt" type="date"></label>
       <div style="display:flex;align-items:end"><button class="btn go" type="submit">Request service</button></div>
       <p class="err" id="err" role="alert"></p>
-      <div class="out" id="out"><pre id="txt"></pre><button class="btn" type="button" id="cp">Copy request</button> <span id="cpd" style="margin-left:8px"></span></div>
+      <div class="out" id="out" aria-live="polite"><pre id="txt"></pre><button class="btn" type="button" id="cp">Copy request</button> <span id="cpd" style="margin-left:8px"></span></div>
     </form>
   </div>
 </section>
 
 <style>
-footer{background:#15191d;color:#c9d0d6;font-size:15px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}
-footer b{color:#fff;font:800 22px "Saira Condensed",sans-serif}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:15px;background:#07090b}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 48px;justify-content:space-between}
+footer b{color:#fff;font:800 24px "Saira Condensed",sans-serif}
+footer b i{font-style:normal;color:var(--red)}
+footer a{color:var(--soft)}
+.chk{height:6px;opacity:.5;background:repeating-conic-gradient(#e9edf1 0 25%,#0a0c0f 0 50%) 0 0/6px 6px}
 </style>
-<div class="check" aria-hidden="true"></div>
-<footer class="band">
+<div class="chk" aria-hidden="true"></div>
+<footer class="band" style="padding-block:44px">
   <div class="wrap">
-    <div><b>Accufix Auto</b><br>Mobile automotive service, Jacksonville, Florida</div>
-    <div>(904) 333-6070<br>Mon to Fri 8 to 6, Sat 9 to 2</div>
-    <div>&copy; <span id="yr"></span> Accufix Auto LLC<br><a href="admin/" style="color:#9aa4ad">Staff login</a></div>
+    <div><b>ACCUFIX <i>AUTO</i></b><br>Mobile automotive service, Jacksonville, Florida</div>
+    <div><a href="tel:+19043336070" style="text-decoration:none;color:#fff">(904) 333-6070</a><br>Mon to Fri 8 to 6, Sat 9 to 2</div>
+    <div>&copy; <span id="yr"></span> Accufix Auto LLC<br><a href="admin/">Staff login</a></div>
   </div>
 </footer>
 
@@ -315,7 +353,7 @@ const phoneText="(904) 333-6070";
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const kindId={"Body":"k-body","Mechanical":"k-mech","Regular maintenance":"k-maint"};
-document.getElementById('groups').innerHTML=groups.map(g=>`<section class="grp"><header><svg viewBox="0 0 44 44" aria-hidden="true"><path d="${g.icon}" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h3>${esc(g.kind)}</h3><p>${esc(g.sub)}</p></div></header><ul>${g.items.map(i=>`<li><b>${esc(i[0])}</b><span>${esc(i[1])}</span></li>`).join('')}</ul><a class="btn" href="#book" data-kind="${esc(g.kind)}">Request ${esc(g.kind.toLowerCase())} service</a></section>`).join('');
+document.getElementById('groups').innerHTML=groups.map(g=>`<section class="grp"><div><svg viewBox="0 0 44 44" aria-hidden="true"><path d="${g.icon}" fill="none" stroke="#e0202f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>${esc(g.kind)}</h3><p class="sub">${esc(g.sub)}</p><ul>${g.items.map(i=>`<li><b>${esc(i[0])}</b><span>${esc(i[1])}</span></li>`).join('')}</ul><a class="btn" href="#book" data-kind="${esc(g.kind)}">Request ${esc(g.kind.toLowerCase())}</a></div></section>`).join('');
 document.getElementById('towns').innerHTML=towns.map(t=>`<li>${esc(t)}</li>`).join('');
 
 const sv=document.getElementById('sv');
@@ -329,11 +367,32 @@ const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturda
 const fmt=h=>(h%12||12)+(h<12?' am':' pm');
 const now=new Date(),d=now.getDay();
 document.getElementById('hrs').innerHTML=[1,2,3,4,5,6,0].map(i=>`<tr class="${i===d?'today':''}"><td>${days[i]}</td><td>${hrs[i]?fmt(hrs[i][0])+' to '+fmt(hrs[i][1]):'Closed'}</td></tr>`).join('');
-const h=now.getHours()+now.getMinutes()/60,t=hrs[d];
-document.getElementById('openNow').textContent=t&&h>=t[0]&&h<t[1]?'Taking calls now until '+fmt(t[1]):'Closed now. Leave a request below.';
+const h=now.getHours()+now.getMinutes()/60,t=hrs[d],isOpen=t&&h>=t[0]&&h<t[1];
+const on=document.getElementById('openNow');on.textContent=isOpen?'Taking calls now until '+fmt(t[1]):'Closed now. Leave a request below.';on.style.setProperty('--dot',isOpen?'#3ddc84':'#9aa5af');
 document.getElementById('yr').textContent=now.getFullYear();
 
-let sh='';for(let y=126;y<392;y+=26)sh+=`<line x1="44" y1="${y}" x2="596" y2="${y}"/>`;document.getElementById('slats').innerHTML=sh;
+// showroom floor grid (perspective lines toward a vanishing point)
+{let g='';const vx=980,vy=560;for(let i=-14;i<=14;i++)g+=`<line x1="${vx}" y1="${vy}" x2="${vx+i*170}" y2="900"/>`;for(let k=1;k<9;k++){const y=vy+Math.pow(k/8,2.2)*340;g+=`<line x1="0" y1="${y.toFixed(1)}" x2="1600" y2="${y.toFixed(1)}"/>`;}document.getElementById('grid').innerHTML=g;}
+// wheel spokes
+{let s='';for(let i=0;i<10;i++){const a=i*Math.PI/5;s+=`<line x1="${(Math.cos(a)*18).toFixed(1)}" y1="${(Math.sin(a)*18).toFixed(1)}" x2="${(Math.cos(a)*60).toFixed(1)}" y2="${(Math.sin(a)*60).toFixed(1)}"/>`;}document.getElementById('spokes').innerHTML=s;}
+
+// fit the car: whole car under the text on phones, lower-right on wider screens
+{const cs=document.getElementById('carsvg');const fit=()=>{const ph=innerWidth<761;cs.setAttribute('viewBox',ph?'300 420 1220 380':'0 0 1600 900');cs.setAttribute('preserveAspectRatio',ph?'xMidYMax meet':'xMidYMax slice')};fit();addEventListener('resize',fit);}
+
+// parallax: layers drift at different speeds on scroll, and lean toward the pointer on desktops
+{
+  const nav=document.getElementById('nav'),layers=[...document.querySelectorAll('.layer')],copy=document.querySelector('.copy');
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let mx=0,my=0,tx=0,ty=0,raf=0;
+  const frame=()=>{raf=0;tx+=(mx-tx)*.08;ty+=(my-ty)*.08;const y=scrollY;
+    nav.classList.toggle('solid',y>40);
+    if(!still&&y<innerHeight*1.2){layers.forEach(l=>{const k=+l.dataset.depth;l.style.transform=`translate3d(${(tx*k*-40).toFixed(2)}px,${(y*k*.45+ty*k*-14).toFixed(2)}px,0)`});copy.style.transform=`translate3d(0,${(y*.25).toFixed(2)}px,0)`;copy.style.opacity=Math.max(0,1-y/(innerHeight*.75)).toFixed(3);}
+    if(Math.abs(mx-tx)>.001||Math.abs(my-ty)>.001)raf=requestAnimationFrame(frame);};
+  const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+  addEventListener('scroll',kick,{passive:true});
+  if(!still&&matchMedia('(pointer:fine)').matches)addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;kick()},{passive:true});
+  kick();
+}
 
 const p=n=>String(n).padStart(2,'0');
 document.getElementById('dt').value=`${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())}`;
