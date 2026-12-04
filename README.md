@@ -45,7 +45,7 @@ What's in it:
 - **Trouble codes:** generic OBD-II library with what to test first
 - **Reminders:** vehicles due for oil, filters, fluids and more, with a ready-to-send text
 - **Reports:** sales, collections, average ticket, labor hours, effective labor rate, parts profit, sales by service type, top customers
-- **Settings:** business info, rates, tax, numbering, maintenance intervals, backup download and restore
+- **Settings:** business info, labor rates (Body $75/hr, Mechanical $90/hr, Maintenance $90/hr), tax, numbering, maintenance intervals, backup download and restore
 
 What it doesn't have: factory repair procedures, wiring diagrams, torque specs and TSBs. Those come from licensed services like ALLDATA, Mitchell or the manufacturers' service sites.
 

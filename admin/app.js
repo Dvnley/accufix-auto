@@ -15,7 +15,7 @@ const METHODS = ['Card', 'Cash', 'Zelle', 'Cash App', 'Check', 'Other'];
 const COLS = ['customers', 'vehicles', 'jobs', 'parts', 'labor', 'requests'];
 const DEF = {
   bizName: 'Accufix Auto', legal: 'Accufix Auto LLC', phone: '(904) 555-0142', email: '', address: 'Jacksonville, FL',
-  laborRate: 95, taxRate: 7.5, taxRule: 'fl', suppliesPct: 0, suppliesCap: 0, tripFee: 49,
+  rateBody: 75, rateMech: 90, rateMaint: 90, taxRate: 7.5, taxRule: 'fl', suppliesPct: 0, suppliesCap: 0, tripFee: 49,
   terms: 'Payment is due when the work is complete. Thank you for your business.',
   nextRO: 1001, nextInv: 5001, intervals: REF.INTERVALS
 };
@@ -85,6 +85,7 @@ function totals(j) {
   const paid = r2(sum(j.payments || [], p => p.amount));
   return { parts: r2(parts), labor: r2(labor), fees: r2(fees), supplies, sub, tax, total, paid, balance: r2(total - paid), cost: r2(cost), hours: r2(hours) };
 }
+const rateFor = k => { const st = S.settings, r = k === 'Body' ? st.rateBody : k === 'Regular maintenance' ? st.rateMaint : st.rateMech; return +(r ?? st.laborRate ?? 90) || 0; };
 const allPayments = () => S.jobs.flatMap(j => (j.payments || []).map(p => ({ ...p, job: j })));
 const invoiced = () => S.jobs.filter(j => j.invoiceNo && j.status !== 'Canceled');
 function invStatus(j) { const t = totals(j); if (t.balance <= 0.004) return 'Paid'; if (t.paid > 0) return 'Partial'; return days(j.invoiceDate, today()) > 30 ? 'Overdue' : 'Unpaid'; }
@@ -333,7 +334,7 @@ PAGES.job = () => {
     ${codes.length ? `<div class="codes full">${codes.map(c => { const d = dtc(c); return `<div class="code"><b>${esc(c)}</b><span>${d ? esc(d[1]) + `<span class="muted"> · Check: ${esc(d[2])}</span>` : '<span class="muted">Not in the generic list; likely manufacturer-specific.</span>'}</span></div>`; }).join('')}</div>` : ''}
     <label class="f full">Cause found<textarea data-ch="jf" data-k="cause">${esc(j.cause)}</textarea></label>
     <label class="f full">Correction made<textarea data-ch="jf" data-k="correction">${esc(j.correction)}</textarea></label></div></section>
-   <section class="panel"><div class="ph"><h2>Parts and labor</h2><span class="small muted">Labor rate ${money(st.laborRate)}/hr</span></div>
+   <section class="panel"><div class="ph"><h2>Parts and labor</h2><span class="small muted">${esc(j.kind)} labor ${money(rateFor(j.kind))}/hr</span></div>
     <div id="lines">${linesTable(j)}</div>
     <div class="row" style="margin-top:12px">
      <button class="btn sm" data-act="addLine" data-v="labor">Add labor</button><button class="btn sm" data-act="addLine" data-v="part">Add part</button><button class="btn sm" data-act="addLine" data-v="fee">Add fee</button><button class="btn sm" data-act="addLine" data-v="trip">Service call fee</button></div>
@@ -387,7 +388,7 @@ const parseCodes = s => String(s || '').toUpperCase().split(/[\s,;]+/).filter(x 
 const dtc = c => REF.DTCS.find(d => d[0] === c);
 function addCanned(j, l) {
   j.lines = j.lines || [];
-  j.lines.push({ id: uid(), type: 'labor', desc: l.name, qty: +l.hours || 0, price: +S.settings.laborRate || 0 });
+  j.lines.push({ id: uid(), type: 'labor', desc: l.name, qty: +l.hours || 0, price: rateFor(l.kind) });
   (l.parts || []).forEach(p => j.lines.push({ id: uid(), type: 'part', desc: p[0], qty: 1, price: +p[1] || 0, cost: '' }));
   if (!j.title) j.title = l.name;
 }
@@ -574,12 +575,11 @@ function partForm(id) {
 
 /* ---------- labor guide ---------- */
 PAGES.labor = () => {
-  const rate = +S.settings.laborRate || 0;
   const list = S.labor.filter(l => ui.labK === 'All' || l.kind === ui.labK).sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name));
   return `<div class="top"><div><h1>Labor guide</h1><p>Your common jobs with hours and parts. Add one to a ticket in one click from the job page. Starter times and prices are placeholders; set your own.</p></div><button class="btn pri" data-act="laborForm">New common job</button></div>
   <div class="chips" style="margin-bottom:14px">${['All'].concat(KINDS).map(k => `<button data-act="labK" data-v="${k}" class="${ui.labK === k ? 'on' : ''}">${k}</button>`).join('')}</div>
   ${list.length ? `<div class="tw"><table class="stack"><thead><tr><th>Job</th><th>Type</th><th class="n">Hours</th><th>Parts</th><th class="n">Est. total before tax</th></tr></thead><tbody>
-  ${list.map(l => { const pt = sum(l.parts || [], p => p[1]); return `<tr class="click" data-act="laborForm" data-id="${l.id}">${td('Job', `<b>${esc(l.name)}</b>`)}${td('Type', kindTag(l.kind))}${td('Hours', l.hours, 'n')}${td('Parts', esc((l.parts || []).map(p => p[0]).join(', ')) || '<span class="muted">Labor only</span>')}${td('Est. total', money(l.hours * rate + pt), 'n')}</tr>`; }).join('')}
+  ${list.map(l => { const pt = sum(l.parts || [], p => p[1]); return `<tr class="click" data-act="laborForm" data-id="${l.id}">${td('Job', `<b>${esc(l.name)}</b>`)}${td('Type', kindTag(l.kind))}${td('Hours', l.hours, 'n')}${td('Parts', esc((l.parts || []).map(p => p[0]).join(', ')) || '<span class="muted">Labor only</span>')}${td('Est. total', money(l.hours * rateFor(l.kind) + pt), 'n')}</tr>`; }).join('')}
   </tbody></table></div>` : empty('No common jobs yet.')}`;
 };
 function laborForm(id) {
@@ -634,7 +634,7 @@ PAGES.settings = () => {
     ${field('bizName', 'Business name', s.bizName)}${field('legal', 'Legal name', s.legal)}${field('phone', 'Phone', s.phone)}${field('email', 'Email', s.email)}${field('address', 'Address', s.address, 'text', 'full')}
     ${area('terms', 'Invoice terms and footer', s.terms)}<div class="full"><button class="btn pri">Save</button></div></form></section>
    <section class="panel"><h2>Rates, tax and numbering</h2><form data-form="settings" class="form">
-    ${field('laborRate', 'Labor rate per hour', s.laborRate, 'number', 'step="0.01"')}${field('tripFee', 'Service call fee', s.tripFee, 'number', 'step="0.01"')}
+    ${field('rateBody', 'Body labor per hour', s.rateBody, 'number', 'step="0.01"')}${field('rateMech', 'Mechanical labor per hour', s.rateMech, 'number', 'step="0.01"')}${field('rateMaint', 'Maintenance labor per hour', s.rateMaint, 'number', 'step="0.01"')}${field('tripFee', 'Service call fee', s.tripFee, 'number', 'step="0.01"')}
     ${field('taxRate', 'Sales tax rate %', s.taxRate, 'number', 'step="0.01"')}
     <label class="f">How tax applies<select name="taxRule">${[['fl', 'Florida: whole invoice when parts are supplied'], ['parts', 'Parts only'], ['none', 'No tax']].map(o => opt(o[0], o[1], s.taxRule)).join('')}</select></label>
     ${field('suppliesPct', 'Shop supplies % of labor', s.suppliesPct, 'number', 'step="0.1"')}${field('suppliesCap', 'Shop supplies cap $', s.suppliesCap, 'number', 'step="0.01"')}
@@ -679,10 +679,10 @@ const A = {
   delVeh(el) { if (S.jobs.some(j => j.vehicleId === el.dataset.id)) return toast('This vehicle has jobs. Keep it for the history.'); const c = byId('vehicles', el.dataset.id).customerId; del('vehicles', el.dataset.id); cur.customer = c; nav('customer'); },
   recalls(el) { el.textContent = 'Checking…'; nhtsa(el.dataset.id, 'recalls'); },
   complaints(el) { el.textContent = 'Checking…'; nhtsa(el.dataset.id, 'complaints'); },
-  jobKind(el) { const j = byId('jobs', cur.job); j.kind = el.dataset.v; saveJob(j, true); },
+  jobKind(el) { const j = byId('jobs', cur.job), old = rateFor(j.kind); j.kind = el.dataset.v; const nw = rateFor(j.kind); (j.lines || []).forEach(l => { if (l.type === 'labor' && +l.price === old) l.price = nw; }); saveJob(j, true); },
   addLine(el) {
     const j = byId('jobs', cur.job), st = S.settings, v = el.dataset.v; j.lines = j.lines || [];
-    j.lines.push(v === 'labor' ? { id: uid(), type: 'labor', desc: 'Labor', qty: 1, price: +st.laborRate || 0 } : v === 'part' ? { id: uid(), type: 'part', desc: '', qty: 1, price: 0, cost: '' } : v === 'trip' ? { id: uid(), type: 'fee', desc: 'Mobile service call', qty: 1, price: +st.tripFee || 0 } : { id: uid(), type: 'fee', desc: '', qty: 1, price: 0 });
+    j.lines.push(v === 'labor' ? { id: uid(), type: 'labor', desc: 'Labor', qty: 1, price: rateFor(byId('jobs', cur.job).kind) } : v === 'part' ? { id: uid(), type: 'part', desc: '', qty: 1, price: 0, cost: '' } : v === 'trip' ? { id: uid(), type: 'fee', desc: 'Mobile service call', qty: 1, price: +st.tripFee || 0 } : { id: uid(), type: 'fee', desc: '', qty: 1, price: 0 });
     saveJob(j, true);
   },
   rmLine(el) { const j = byId('jobs', cur.job); j.lines.splice(+el.dataset.i, 1); saveJob(j, true); },
@@ -765,7 +765,7 @@ const FORMS = {
     const parts = String(o.parts || '').split('\n').map(s => s.trim()).filter(Boolean).map(s => { const i = s.lastIndexOf(','); return i > 0 ? [s.slice(0, i).trim(), +s.slice(i + 1).replace(/[^0-9.]/g, '') || 0] : [s, 0]; });
     put('labor', { ...(id ? byId('labor', id) : {}), name: o.name, kind: o.kind, hours: +o.hours || 0, parts }); closeDrawer(); render(true);
   },
-  settings(f) { const o = formData(f); ['laborRate', 'tripFee', 'taxRate', 'suppliesPct', 'suppliesCap', 'nextRO', 'nextInv'].forEach(k => { if (k in o) o[k] = +o[k] || 0; }); Object.assign(S.settings, o); putSettings(); toast('Settings saved'); render(true); },
+  settings(f) { const o = formData(f); ['rateBody', 'rateMech', 'rateMaint', 'tripFee', 'taxRate', 'suppliesPct', 'suppliesCap', 'nextRO', 'nextInv'].forEach(k => { if (k in o) o[k] = +o[k] || 0; }); Object.assign(S.settings, o); putSettings(); toast('Settings saved'); render(true); },
   intervals(f) { const o = formData(f); S.settings.intervals = (S.settings.intervals || []).map((iv, i) => ({ ...iv, miles: +o['m' + i] || 0, months: +o['t' + i] || 0 })); putSettings(); toast('Intervals saved'); render(true); }
 };
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el || !A[el.dataset.act]) return; if (el.tagName === 'A' && el.dataset.act !== 'openCust') e.preventDefault(); if (el.dataset.act === 'openCust') e.preventDefault(); A[el.dataset.act](el, e); });
@@ -792,7 +792,7 @@ function seed() {
   close(job({ customerId: 'c3', vehicleId: 'v3', kind: 'Regular maintenance', title: 'Oil change and filters', date: d(-100), mileageIn: 56100 }, ['Synthetic oil change', 'Engine air filter replacement']));
   close(job({ customerId: 'c0', vehicleId: 'v0', kind: 'Mechanical', title: 'Front brakes and rotors', date: d(-70), mileageIn: 112900, complaint: 'Grinding when braking.', cause: 'Front pads worn to backing plates, rotors scored.', correction: 'Replaced front pads and rotors, bled brakes.' }, ['Front brake pads and rotors'], [{ type: 'fee', desc: 'Mobile service call', qty: 1, price: 49 }]));
   close(job({ customerId: 'c1', vehicleId: 'v1', kind: 'Regular maintenance', title: 'Oil change', date: d(-62), mileageIn: 69500 }, ['Synthetic oil change', 'Tire rotation']), 1, 'Cash');
-  close(job({ customerId: 'c2', vehicleId: 'v2', kind: 'Mechanical', title: 'Lean code diagnosis', date: d(-45), mileageIn: 150600, codes: 'P0171, P0174', complaint: 'Check-engine light, rough idle.', cause: 'Cracked intake air duct after the MAF.', correction: 'Replaced intake duct, cleared codes, road tested.' }, ['Check-engine diagnosis'], [{ type: 'part', desc: 'Intake air duct', qty: 1, price: 48, cost: 29 }, { type: 'labor', desc: 'Replace intake duct', qty: 0.8, price: 95 }]), 1, 'Zelle');
+  close(job({ customerId: 'c2', vehicleId: 'v2', kind: 'Mechanical', title: 'Lean code diagnosis', date: d(-45), mileageIn: 150600, codes: 'P0171, P0174', complaint: 'Check-engine light, rough idle.', cause: 'Cracked intake air duct after the MAF.', correction: 'Replaced intake duct, cleared codes, road tested.' }, ['Check-engine diagnosis'], [{ type: 'part', desc: 'Intake air duct', qty: 1, price: 48, cost: 29 }, { type: 'labor', desc: 'Replace intake duct', qty: 0.8, price: 90 }]), 1, 'Zelle');
   close(job({ customerId: 'c3', vehicleId: 'v3', kind: 'Body', title: 'Rear bumper scuff', date: d(-38), complaint: 'Scraped rear bumper on a post.' }, ['Bumper scuff repair and touch-up']));
   close(job({ customerId: 'c4', vehicleId: 'v4', kind: 'Mechanical', title: 'Battery', date: d(-30), mileageIn: 98500, complaint: 'Slow crank in the morning.', cause: 'Battery failed load test.', correction: 'Replaced battery; charging system tested good.' }, ['Battery replacement and test']));
   close(job({ customerId: 'c5', vehicleId: 'v5', kind: 'Regular maintenance', title: 'Oil and cabin filter', date: d(-21), mileageIn: 32800 }, ['Synthetic oil change', 'Cabin air filter replacement']), 0);
