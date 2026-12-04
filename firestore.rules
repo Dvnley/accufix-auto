@@ -1,0 +1,27 @@
+rules_version = '2';
+// Accufix Auto: paste into Firebase console → Firestore Database → Rules, then Publish.
+// Put the same Google emails here as in firebase-config.js (ACCUFIX_ADMINS).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['admin1@gmail.com', 'admin2@gmail.com'];
+    }
+
+    // Anyone can send a service request from the website, but only with these fields and sizes.
+    match /requests/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['kind','service','name','phone','vehicle','location','date','msg','created','status','source'])
+        && request.resource.data.status == 'new'
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 30
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 1500;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Everything else (customers, vehicles, jobs, parts, labor, settings) is admin-only.
+    match /{collection}/{id} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

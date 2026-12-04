@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Accufix Auto</title>
 <meta name="description" content="Accufix Auto: mobile auto body, mechanical and maintenance service in Jacksonville, FL. We come to you.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23c8202f%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-family=%27Arial%27 font-weight=%27900%27 font-size=%2720%27 fill=%27white%27 text-anchor=%27middle%27%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -278,10 +279,11 @@ footer b{color:#fff;font:800 22px "Saira Condensed",sans-serif}
   <div class="wrap">
     <div><b>Accufix Auto</b><br>Mobile automotive service, Jacksonville, Florida</div>
     <div>(904) 555-0142<br>Mon to Fri 8 to 6, Sat 9 to 2</div>
-    <div>&copy; <span id="yr"></span> Accufix Auto LLC</div>
+    <div>&copy; <span id="yr"></span> Accufix Auto LLC<br><a href="admin/" style="color:#9aa4ad">Staff login</a></div>
   </div>
 </footer>
 
+<script src="firebase-config.js"></script>
 <script>
 {
 // ---- Edit services here: [name, short description] in each group ----
@@ -336,13 +338,27 @@ let sh='';for(let y=126;y<392;y+=26)sh+=`<line x1="44" y1="${y}" x2="596" y2="${
 const p=n=>String(n).padStart(2,'0');
 document.getElementById('dt').value=`${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())}`;
 const f=document.getElementById('f'),out=document.getElementById('out'),txt=document.getElementById('txt'),err=document.getElementById('err');
-f.addEventListener('submit',e=>{
+// When firebase-config.js is filled in, requests go straight into the admin's Requests inbox.
+const FB=window.ACCUFIX_FIREBASE||{};
+const load=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+let fbReady=null;
+const firestore=()=>fbReady||(fbReady=(async()=>{const b='https://www.gstatic.com/firebasejs/10.12.2/';await load(b+'firebase-app-compat.js');await load(b+'firebase-firestore-compat.js');if(!firebase.apps.length)firebase.initializeApp(FB);return firebase.firestore()})());
+const showText=(msg)=>{out.querySelector('#cp').hidden=false;txt.textContent=msg;out.classList.add('on');document.getElementById('cpd').textContent=''};
+f.addEventListener('submit',async e=>{
   e.preventDefault();
   const v=id=>document.getElementById(id).value.trim();
   if(!v('nm')||!v('ph')){err.textContent='Add your name and a phone number so we can call you back.';out.classList.remove('on');return}
   err.textContent='';
-  txt.textContent=`Service request for Accufix Auto\nType: ${kind()}\nService: ${v('sv')}\nName: ${v('nm')}\nPhone: ${v('ph')}\nVehicle: ${v('veh')||'not given'}\nLocation: ${v('loc')||'not given'}\nPreferred day: ${v('dt')||'any'}\nDetails: ${v('msg')||'none'}\n\nSend this by text to ${phoneText}.`;
-  out.classList.add('on');document.getElementById('cpd').textContent='';
+  const req={kind:kind(),service:v('sv'),name:v('nm').slice(0,100),phone:v('ph').slice(0,30),vehicle:v('veh').slice(0,100),location:v('loc').slice(0,200),date:v('dt'),msg:v('msg').slice(0,1500),created:Date.now(),status:'new',source:'Website'};
+  const asText=`Service request for Accufix Auto\nType: ${req.kind}\nService: ${req.service}\nName: ${req.name}\nPhone: ${req.phone}\nVehicle: ${req.vehicle||'not given'}\nLocation: ${req.location||'not given'}\nPreferred day: ${req.date||'any'}\nDetails: ${req.msg||'none'}`;
+  if(FB.apiKey){
+    const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
+    try{const db=await firestore();await db.collection('requests').add(req);
+      out.querySelector('#cp').hidden=true;txt.textContent=`Thanks, ${req.name.split(' ')[0]}. Your request is in. We'll call or text ${req.phone} with a price and a time.`;out.classList.add('on');f.querySelectorAll('input:not([type=radio]),textarea').forEach(x=>{if(x.id!=='dt')x.value=''});
+    }catch(x){showText(asText+`\n\nWe couldn't send this online. Please text it to ${phoneText}.`)}
+    btn.disabled=false;btn.textContent='Request service';return;
+  }
+  showText(asText+`\n\nSend this by text to ${phoneText}.`);
 });
 document.getElementById('cp').addEventListener('click',()=>{
   const c=document.getElementById('cpd');

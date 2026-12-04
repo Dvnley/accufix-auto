@@ -9,6 +9,9 @@ It is one plain HTML page with no build step. Open `index.html` in a browser to 
 | File | What it is |
 | --- | --- |
 | `index.html` | The whole site: layout, styles and the small script |
+| `admin/` | The staff admin at `/admin`: requests, jobs, estimates, invoices, payments, schedule, customers, vehicles, parts, labor guide, trouble codes, reminders, reports, settings |
+| `firebase-config.js` | Firebase keys and the list of admin Google accounts. Empty = demo mode. |
+| `firestore.rules` | Database security rules to paste into Firebase |
 | `assets/` | Images. The header uses a text logo ("ACCUFIX AUTO") until a new logo is made. The old logo says "Auto Works", so it no longer matches the business name. |
 
 ## Quick edits
@@ -24,11 +27,42 @@ The phone number also appears in the page text and `tel:` links. Search for `555
 
 To swap in a logo image later, replace the `<span class="txt">` inside `<a class="logo">` with `<img src="assets/logo.png" alt="Accufix Auto">`.
 
+## Admin (`/admin`)
+
+Open `admin/` in the browser. Until Firebase is set up it runs in **demo mode** with sample data, saved only in that browser. Nothing in demo mode is shared or backed up.
+
+What's in it:
+
+- **Dashboard:** today's jobs, new requests, open jobs, unpaid invoices, money collected, job pipeline, low stock, vehicles due for service
+- **Requests:** everything sent from the website's Request service form, plus calls you log. One click makes a request into a job and creates the customer and vehicle.
+- **Jobs (repair orders):** body, mechanical or regular maintenance; status from Estimate to Paid; date, time and service location; concern, cause and correction; trouble codes with descriptions; parts, labor and fee lines; labor-guide and inventory pickers; approval tracking; recommendations
+- **Estimates and invoices:** print or save as PDF, copy a text version to send the customer, invoice numbering, payments (card, cash, Zelle, Cash App, check), balances, aging (0-30, 31-60, 61-90, 90+ days), CSV export
+- **Florida sales tax:** 7.5% Duval rate by default; with the Florida rule, the whole invoice is taxed when parts are supplied and labor-only work isn't. Reports show taxable sales and tax collected for the DR-15 return. Confirm with an accountant.
+- **Schedule:** week view plus open jobs with no date
+- **Customers and vehicles:** contact info, vehicles, history, balances; VIN decode, recalls and owner complaints from NHTSA (free government data); maintenance due per vehicle
+- **Parts:** van and garage stock, costs, prices, margins, reorder points; invoicing a job takes stocked parts out of inventory
+- **Labor guide:** your common jobs with hours and parts, added to a ticket in one click (starter times are placeholders)
+- **Trouble codes:** generic OBD-II library with what to test first
+- **Reminders:** vehicles due for oil, filters, fluids and more, with a ready-to-send text
+- **Reports:** sales, collections, average ticket, labor hours, effective labor rate, parts profit, sales by service type, top customers
+- **Settings:** business info, rates, tax, numbering, maintenance intervals, backup download and restore
+
+What it doesn't have: factory repair procedures, wiring diagrams, torque specs and TSBs. Those come from licensed services like ALLDATA, Mitchell or the manufacturers' service sites.
+
+## Turning on real logins (Firebase, free tier)
+
+1. Create a project at console.firebase.google.com and add a **Web app**. Copy its config into `firebase-config.js`.
+2. **Authentication** → Sign-in method → turn on **Google**. Under Settings → Authorized domains, add the site's domain (and `dvnley.github.io` while testing on GitHub Pages).
+3. **Firestore Database** → Create database (production mode). In the **Rules** tab, paste `firestore.rules` with your admin emails in place of the examples, then Publish.
+4. Put the same emails in `ACCUFIX_ADMINS` in `firebase-config.js`, commit, and push.
+5. Sign in at `/admin`. To bring demo data over: download a backup in demo mode, then load it in Settings after signing in.
+
 ## Still to do
 
 - [ ] Real phone number, hours, service area and service list (everything marked as sample)
 - [ ] New logo that says "Accufix Auto"
-- [ ] Decide where requests go: the form currently builds a text message to copy. Options: a form service (Formspree, Netlify Forms) or a booking tool
+- [ ] Set up Firebase (above) so requests land in the admin and logins work
+- [ ] Replace the starter labor guide times and prices with real ones
 - [ ] Domain: the current domain is accufixautoworks.com. Decide whether to keep it or register one that matches the name.
 
 ## Publishing
