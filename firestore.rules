@@ -19,6 +19,17 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // Estimate signing links: a customer can open one link by its secret id and sign it once, before it expires.
+    match /signreq/{id} {
+      allow get: if true;
+      allow update: if resource.data.status == 'open'
+        && request.time.toMillis() < resource.data.expires
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','signer','sig','choice','cap','signedAt'])
+        && request.resource.data.status == 'signed'
+        && request.resource.data.signer is string && request.resource.data.signer.size() > 0 && request.resource.data.signer.size() <= 100
+        && request.resource.data.sig is string && request.resource.data.sig.size() < 400000;
+    }
+
     // Everything else (customers, vehicles, jobs, parts, labor, photos, settings) is admin-only.
     match /{collection}/{id} {
       allow read, write: if isAdmin();

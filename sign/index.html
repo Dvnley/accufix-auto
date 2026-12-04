@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Review and Sign</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23c8202f%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-family=%27Arial%27 font-weight=%27900%27 font-size=%2720%27 fill=%27white%27 text-anchor=%27middle%27%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a repair shop's estimate, handed to the customer: plain, trustworthy, quick to sign
+   IDEA the paper estimate on a clipboard, with the logo's checkered strip
+   PICTURE the estimate itself: lines, total, then the signature box
+   COLOUR white paper, logo black ink, Accufix red for the sign button
+   TYPE Saira Condensed (logo, total) + Barlow
+   LAYOUT one centered column on every screen */
+:root{color-scheme:light;--ink:#15191d;--soft:#56606a;--line:#dde1e5;--red:#c8202f;--panel:#f4f5f7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--panel);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.check{height:12px;background:repeating-conic-gradient(#15191d 0 25%,#fff 0 50%) 0 0/12px 12px}
+.paper{max-width:640px;margin:0 auto;background:#fff;min-height:100vh}
+.in{padding:22px max(4vw,16px) 40px}
+.brand{font:800 30px "Saira Condensed",Impact,sans-serif;line-height:1}
+.brand i{font-style:normal;color:var(--red)}
+h1{font:700 30px "Saira Condensed",sans-serif;margin:18px 0 4px;line-height:1.1}
+.muted{color:var(--soft)}
+.small{font-size:14px}
+table{width:100%;border-collapse:collapse;margin:16px 0 6px;font-size:16px}
+td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap;padding-left:12px;font-variant-numeric:tabular-nums}
+tr.tot td{border-bottom:0;font:700 26px "Saira Condensed",sans-serif;padding-top:12px}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:18px 0;padding:10px 14px}
+legend{font-weight:600;font-size:15px;padding:0 6px}
+label.ch{display:flex;gap:10px;align-items:center;padding:8px 0}
+input[type=radio]{width:22px;height:22px;accent-color:var(--red);flex:none}
+input[type=text],input[type=number]{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:6px;width:100%;min-height:46px}
+input.cap{width:120px;min-height:40px;padding:6px 8px}
+.lbl{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+.pad{position:relative;border:2px dashed #8a929a;border-radius:8px;height:190px;background:#fff}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+.hint{position:absolute;left:14px;bottom:12px;color:#8a929a;font-weight:600;pointer-events:none}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:8px;background:var(--red);color:#fff;font:600 18px Barlow,sans-serif;margin-top:16px;cursor:pointer}
+.btn.lite{background:none;color:var(--soft);min-height:40px;font-size:15px;margin-top:6px;text-decoration:underline}
+.btn:disabled{opacity:.6}
+.btn:focus-visible,input:focus-visible{outline:3px solid #33c3ff;outline-offset:2px}
+.msg{padding:14px 16px;border-radius:8px;margin-top:16px;font-weight:600}
+.bad{background:#fdecee;color:var(--red)}
+.ok{background:#e6f4ea;color:#1d7a3e}
+.done{text-align:center;padding:40px 0}
+.done svg{width:72px;height:72px}
+</style>
+</head>
+<body>
+<div class="paper"><div class="check"></div><div class="in">
+ <div class="brand">ACCUFIX <i>AUTO</i></div>
+ <div id="app"><p class="muted" style="margin-top:24px">Loading your estimate…</p></div>
+</div></div>
+<script src="../firebase-config.js"></script>
+<script>
+{
+const app = document.getElementById('app');
+const FB = window.ACCUFIX_FIREBASE || {}, live = !!FB.apiKey;
+const id = new URLSearchParams(location.search).get('t') || '';
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => '$' + (Math.round((+n || 0) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+let ref = null, data = null;
+async function get() {
+  if (!/^[a-z0-9]{16,40}$/.test(id)) return null;
+  if (live) {
+    const b = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    await load(b + 'firebase-app-compat.js'); await load(b + 'firebase-firestore-compat.js');
+    firebase.initializeApp(FB); ref = firebase.firestore().collection('signreq').doc(id);
+    const d = await ref.get(); return d.exists ? d.data() : null;
+  }
+  try { return JSON.parse(localStorage.getItem('accufix-sign-' + id) || 'null'); } catch (e) { return null; }
+}
+async function save(patch) {
+  if (live) { await ref.update(patch); }
+  else { localStorage.setItem('accufix-sign-' + id, JSON.stringify({ ...data, ...patch })); }
+}
+function show() {
+  const r = data, b = r.biz || {};
+  app.innerHTML = `<h1>Your repair estimate</h1>
+   <p class="muted" style="margin:0">${esc(r.vehicle)}${r.plate ? ' · ' + esc(r.plate) : ''}${r.mileage ? ' · ' + Number(r.mileage).toLocaleString() + ' mi' : ''}</p>
+   <p class="small muted" style="margin:4px 0 0">Repair order ${esc(r.ro)}${r.date ? ' · Planned for ' + esc(new Date(r.date + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) : ''} · ${esc(b.name)} ${esc(b.phone)}${b.fdacs ? ' · FDACS reg. ' + esc(b.fdacs) : ''}</p>
+   ${r.concern ? `<p style="margin:14px 0 0"><b>Your concern:</b> ${esc(r.concern)}</p>` : ''}
+   <table><tbody>${(r.lines || []).map(l => `<tr><td>${esc(l[0])}</td><td class="n">${money(l[1])}</td></tr>`).join('')}
+    <tr><td>Sales tax</td><td class="n">${money(r.tax)}</td></tr><tr class="tot"><td>Estimated total</td><td class="n">${money(r.total)}</td></tr></tbody></table>
+   <p class="small muted">Labor is charged at an hourly rate.${b.guarantee ? ' Guarantee: ' + esc(b.guarantee) : ''}</p>
+   <form id="f">
+    <fieldset><legend>Please choose one</legend>
+     <label class="ch"><input type="radio" name="choice" value="I request a written estimate" checked> I request a written estimate.</label>
+     <label class="ch"><input type="radio" name="choice" value="cap"> <span>Don't do work over $<input class="cap" name="cap" type="number" inputmode="decimal" aria-label="Amount"> without my OK.</span></label>
+     <label class="ch"><input type="radio" name="choice" value="I do not request a written estimate"> I do not request a written estimate.</label></fieldset>
+    <p class="small">I authorize ${esc(b.name)} to do the work above. The shop will contact me for approval before charging more than this estimate by $10 or 10%, whichever is greater, up to $50.</p>
+    <label class="lbl" for="nm">Your full name</label><input type="text" id="nm" autocomplete="name" required>
+    <span class="lbl">Sign with your finger</span><div class="pad"><canvas id="pad" aria-label="Signature box"></canvas><span class="hint">Sign here</span></div>
+    <button type="button" class="btn lite" id="clr">Clear signature</button>
+    <div id="err"></div>
+    <button class="btn" id="go">Sign and approve ${money(r.total)}</button>
+    <p class="small muted" style="text-align:center">Questions first? Call or text ${esc(b.phone)}.</p></form>`;
+  pad();
+  document.getElementById('f').addEventListener('submit', submit);
+}
+let P = { ink: false };
+function pad() {
+  const c = document.getElementById('pad'), r = c.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  c.width = r.width * dpr; c.height = r.height * dpr; const x = c.getContext('2d'); x.scale(dpr, dpr); x.lineWidth = 2.4; x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#111';
+  P = { ink: false, c, x }; let down = false, last;
+  const pt = e => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  c.addEventListener('pointerdown', e => { down = true; last = pt(e); c.setPointerCapture(e.pointerId); document.querySelector('.hint')?.remove(); e.preventDefault(); });
+  c.addEventListener('pointermove', e => { if (!down) return; const p = pt(e); x.beginPath(); x.moveTo(last[0], last[1]); x.lineTo(p[0], p[1]); x.stroke(); last = p; P.ink = true; e.preventDefault(); });
+  ['pointerup', 'pointercancel'].forEach(n => c.addEventListener(n, () => { down = false; }));
+  document.getElementById('clr').onclick = () => { x.clearRect(0, 0, c.width, c.height); P.ink = false; };
+}
+function sigData() { const c = P.c, o = document.createElement('canvas'); o.width = 600; o.height = Math.round(600 * c.height / c.width); const x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); x.drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/png'); }
+async function submit(e) {
+  e.preventDefault();
+  const f = e.target, err = document.getElementById('err'), name = f.querySelector('#nm').value.trim();
+  if (!name) { err.innerHTML = '<div class="msg bad">Please type your full name.</div>'; return; }
+  if (!P.ink) { err.innerHTML = '<div class="msg bad">Please sign in the box.</div>'; return; }
+  let choice = f.querySelector('input[name=choice]:checked').value; const cap = +f.cap.value || 0;
+  if (choice === 'cap') { if (!cap) { err.innerHTML = '<div class="msg bad">Enter the most you want spent without a call.</div>'; return; } choice = `Notify me before costs exceed $${cap.toFixed(2)}`; }
+  const btn = document.getElementById('go'); btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    await save({ status: 'signed', signer: name.slice(0, 100), sig: sigData(), choice, cap, signedAt: Date.now() });
+    if (window.ACCUFIX_ALERT_TOPIC) fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic: window.ACCUFIX_ALERT_TOPIC, title: 'Estimate signed', message: `Repair order ${data.ro} was approved for ${money(data.total)}.`, tags: ['white_check_mark'], click: new URL('../admin/', location.href).href }) }).catch(() => {});
+    app.innerHTML = `<div class="done"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#e6f4ea"/><path d="M22 37l9 9 19-20" fill="none" stroke="#1d7a3e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Thank you, ${esc(name.split(' ')[0])}</h1><p>Your estimate for ${money(data.total)} is approved. ${esc(data.biz?.name || 'We')} will be in touch to confirm the time.</p><p class="muted small">Questions? Call or text ${esc(data.biz?.phone || '')}.</p></div>`;
+  } catch (x) { btn.disabled = false; btn.textContent = 'Try again'; err.innerHTML = `<div class="msg bad">That didn't go through. Check your connection and try again, or call ${esc(data.biz?.phone || 'us')}.</div>`; }
+}
+get().then(r => {
+  data = r;
+  if (!r) { app.innerHTML = '<h1>Link not found</h1><p class="muted">This signing link is not valid. Please ask Accufix Auto to send a new one.</p>'; return; }
+  if (r.status === 'signed') { app.innerHTML = `<h1>Already signed</h1><p class="muted">${esc(r.signer)} approved this estimate on ${new Date(r.signedAt).toLocaleString()}. Thank you.</p>`; return; }
+  if (r.expires && r.expires < Date.now()) { app.innerHTML = `<h1>This link has expired</h1><p class="muted">Please ask ${esc(r.biz?.name || 'the shop')} at ${esc(r.biz?.phone || '')} for a new one.</p>`; return; }
+  show();
+}).catch(() => { app.innerHTML = '<h1>Could not load the estimate</h1><p class="muted">Check your connection and reload this page.</p>'; });
+}
+</script>
+</body>
+</html>

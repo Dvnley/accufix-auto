@@ -354,3 +354,4 @@ select.ps-Have{border-color:var(--green);color:var(--green);font-weight:600}
  .lines .q,.lines .p,.lines .ty{width:100%}
  .lines td.tot{padding:0 0 10px;text-align:right;font-weight:700}
 }
+code.topic{font:600 15px ui-monospace,Menlo,monospace;background:var(--panel);padding:6px 10px;border-radius:6px;overflow-wrap:anywhere}

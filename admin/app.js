@@ -13,12 +13,13 @@ const ACTIVE = ['Estimate', 'Approved', 'Scheduled', 'In progress', 'Waiting on 
 const STATUS_COLOR = { 'Estimate': '#1f5fbf', 'Approved': '#b07a00', 'Scheduled': '#d99a00', 'In progress': '#e06a00', 'Waiting on parts': '#8a5a00', 'Done': '#2f7fa8', 'Invoiced': '#56606a' };
 const PS = [['Need', 'Need to order'], ['Ordered', 'Ordered'], ['Ready', 'Ready for pickup'], ['Have', 'In the van']];
 const METHODS = ['Card', 'Cash', 'Zelle', 'Cash App', 'Check', 'Other'];
-const COLS = ['customers', 'vehicles', 'jobs', 'parts', 'labor', 'requests'];
+const COLS = ['customers', 'vehicles', 'jobs', 'parts', 'labor', 'requests', 'signreq'];
+const TOPIC = window.ACCUFIX_ALERT_TOPIC || '';
 const DEF = {
-  bizName: 'Accufix Auto', legal: 'Accufix Auto LLC', phone: '(904) 555-0142', email: '', address: 'Jacksonville, FL',
+  bizName: 'Accufix Auto', legal: 'Accufix Auto LLC', phone: '(904) 333-6070', email: '', address: 'Jacksonville, FL',
   rateBody: 75, rateMech: 90, rateMaint: 90, taxRate: 7.5, taxRule: 'fl', suppliesPct: 0, suppliesCap: 0, tripFee: 49,
   terms: 'Payment is due when the work is complete. Thank you for your business.',
-  guarantee: '', fdacs: '', suppliers: "O'Reilly, AutoZone, NAPA, Advance Auto Parts, Dealer, Online",
+  guarantee: '', fdacs: '', payCard: '', cashtag: '', venmo: '', paypal: '', zelle: '', suppliers: "O'Reilly, AutoZone, NAPA, Advance Auto Parts, Dealer, Online",
   nextRO: 1001, nextInv: 5001, intervals: REF.INTERVALS
 };
 
@@ -91,6 +92,42 @@ const rateFor = k => { const st = S.settings, r = k === 'Body' ? st.rateBody : k
 const psOf = l => l.ps || (l.partId ? 'Have' : 'Need');
 const suppliers = () => String(S.settings.suppliers || '').split(',').map(x => x.trim()).filter(Boolean).concat('Stock on hand');
 const partsReady = j => (j.lines || []).filter(l => l.type === 'part').every(l => psOf(l) === 'Have');
+function alertPush(title, message) { if (!TOPIC) return Promise.resolve(false); return fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic: TOPIC, title, message, tags: ['wrench'], click: location.href.split('#')[0] }) }).then(r => r.ok).catch(() => false); }
+function payLinks(amount) {
+  const st = S.settings, a = r2(amount).toFixed(2), out = [];
+  if (st.payCard) out.push(['Card', st.payCard]);
+  if (st.cashtag) out.push(['Cash App', `https://cash.app/$${String(st.cashtag).replace(/^\$/, '')}/${a}`]);
+  if (st.venmo) out.push(['Venmo', `https://venmo.com/${String(st.venmo).replace(/^@/, '')}?txn=pay&amount=${a}`]);
+  if (st.paypal) out.push(['PayPal', `https://paypal.me/${String(st.paypal).replace(/^.*paypal\.me\//i, '')}/${a}`]);
+  if (st.zelle) out.push(['Zelle', String(st.zelle)]);
+  return out;
+}
+function payText(j) {
+  const t = totals(j), c = byId('customers', j.customerId), L = payLinks(t.balance);
+  return `Hi ${(c?.name || '').split(' ')[0] || 'there'}, this is ${S.settings.bizName}. Invoice ${j.invoiceNo} for your ${vehName(j.vehicleId)} comes to ${money(t.balance)}.` +
+    (L.length ? '\nYou can pay here:\n' + L.map(x => `${x[0]}: ${x[1]}`).join('\n') : '') + `\nThank you! ${S.settings.phone}`;
+}
+function openSign(j) { return S.signreq.find(r => r.jobId === j.id && r.status === 'open' && r.expires > Date.now()); }
+function signUrl(id) { return new URL('../sign/', location.href.split('#')[0]).href + '?t=' + id; }
+function syncSigs() {
+  let changed = false;
+  for (const r of S.signreq) {
+    if (!db && r.status === 'open') { try { const x = JSON.parse(localStorage.getItem('accufix-sign-' + r.id) || 'null'); if (x && x.status === 'signed') { Object.assign(r, x); put('signreq', r); } } catch (e) { } }
+    if (r.status === 'signed' && !r.applied) {
+      const j = byId('jobs', r.jobId);
+      if (j) { j.auth = { name: r.signer, sig: r.sig, at: r.signedAt, total: r.total, choice: r.choice, cap: r.cap || 0, remote: true }; j.approvedAt = today(); j.approvedHow = 'Signed estimate (remote)'; if (j.status === 'Estimate') j.status = 'Approved'; put('jobs', j); toast(`${r.signer} signed the estimate for RO ${j.no}`); }
+      r.applied = true; put('signreq', r); changed = true;
+    }
+  }
+  return changed;
+}
+window.addEventListener('focus', () => { if (booted && !db && syncSigs()) render(true); });
+let seenReq = null;
+function watchRequests() {
+  const ids = new Set(S.requests.map(r => r.id));
+  if (seenReq) { const fresh = S.requests.filter(r => !seenReq.has(r.id) && r.status === 'new'); if (fresh.length) { toast(`New service request from ${fresh[0].name}`); try { if (window.Notification && Notification.permission === 'granted') new Notification('New service request', { body: `${fresh[0].name} · ${fresh[0].kind || ''} ${fresh[0].service || ''}` }); } catch (e) { } } }
+  seenReq = ids;
+}
 const allPayments = () => S.jobs.flatMap(j => (j.payments || []).map(p => ({ ...p, job: j })));
 const invoiced = () => S.jobs.filter(j => j.invoiceNo && j.status !== 'Canceled');
 function invStatus(j) { const t = totals(j); if (t.balance <= 0.004) return 'Paid'; if (t.paid > 0) return 'Partial'; return days(j.invoiceDate, today()) > 30 ? 'Overdue' : 'Unpaid'; }
@@ -129,9 +166,10 @@ async function startFirebase() {
 function listen() {
   const got = new Set(), need = COLS.length + 1;
   const tick = k => { got.add(k); if (!booted && got.size >= need) boot(); else if (booted) softRender(); };
-  COLS.forEach(c => subs.push(db.collection(c).onSnapshot(q => { S[c] = q.docs.map(d => ({ ...d.data(), id: d.id })); tick(c); }, fail)));
+  COLS.forEach(c => subs.push(db.collection(c).onSnapshot(q => { S[c] = q.docs.map(d => ({ ...d.data(), id: d.id })); if (c === 'requests') watchRequests(); if (c === 'signreq' && booted && syncSigs()) return; tick(c); }, fail)));
   subs.push(db.collection('meta').doc('settings').onSnapshot(d => {
     S.settings = { ...DEF, ...(d.data() || {}) };
+    if (d.exists && S.settings.phone === '(904) 555-0142') { S.settings.phone = DEF.phone; putSettings(); }
     if (!d.exists && !got.has('settings')) { putSettings(); if (!S.labor.length) REF.LABOR.forEach(l => put('labor', { ...l })); }
     tick('settings');
   }, fail));
@@ -165,6 +203,7 @@ function boot() {
   <nav class="nav" id="nav" aria-label="Admin sections"></nav>
   <div class="who"><a href="../" target="_blank" rel="noopener">View website</a><br>${user ? esc(user.email) : 'Demo user'} · <button data-act="signout">Sign out</button></div></aside>
   <main id="main"></main><nav class="bbar" id="bbar" aria-label="Main screens"></nav></div>`;
+  if (db) syncSigs();
   navBadges(); render();
 }
 function navBadges() {
@@ -191,6 +230,7 @@ function render(soft) {
   if (r === 'job' && !byId('jobs', cur.job)) r = 'jobs';
   if (r === 'customer' && !byId('customers', cur.customer)) r = 'customers';
   if (r === 'vehicle' && !byId('vehicles', cur.vehicle)) r = 'customers';
+  if (booted && db === null) syncSigs();
   const changed = r !== route; route = r;
   const y = scrollY;
   $('#main').innerHTML = PAGES[r]();
@@ -339,7 +379,7 @@ PAGES.job = () => {
    <button class="btn" data-act="printDoc" data-v="Estimate">Print estimate</button>
    <button class="btn" data-act="textJob">Copy for text</button>
    ${!j.approvedAt && !j.invoiceNo ? `<button class="btn dark" data-act="approve">Customer approved</button>` : ''}
-   ${j.invoiceNo ? `<button class="btn pri" data-act="printDoc" data-v="Invoice">Print invoice</button>` : `<button class="btn pri" data-act="invoice">Create invoice</button>`}</div>` : ''}${ui.jobTab === 'over' ? overview(j) : ui.jobTab === 'track' ? tracker(j) : `<div class="ticket"><div class="grid">
+   ${j.invoiceNo ? `<button class="btn pri" data-act="printDoc" data-v="Invoice">Print invoice</button>${t.balance > 0 ? `<button class="btn" data-act="payReq">Copy payment request</button>` : ''}` : `<button class="btn pri" data-act="invoice">Create invoice</button>`}</div>` : ''}${ui.jobTab === 'over' ? overview(j) : ui.jobTab === 'track' ? tracker(j) : `<div class="ticket"><div class="grid">
    <section class="panel"><h2>Customer and vehicle</h2><div class="form">
     <label class="f">Customer<select data-ch="jf" data-k="customerId"><option value="">Choose a customer</option>${S.customers.slice().sort((a, b) => a.name.localeCompare(b.name)).map(c => opt(c.id, c.name + (c.phone ? ' · ' + c.phone : ''), j.customerId)).join('')}</select></label>
     <label class="f">Vehicle<select data-ch="jf" data-k="vehicleId" ${j.customerId ? '' : 'disabled'}><option value="">Choose a vehicle</option>${vehs.map(v => opt(v.id, vehName(v.id) + (v.plate ? ' · ' + v.plate : ''), j.vehicleId)).join('')}</select></label>
@@ -424,7 +464,7 @@ function jobText(j) {
   return `Hi ${(c?.name || '').split(' ')[0] || 'there'}, this is ${st.bizName}. Here's the ${j.invoiceNo ? 'invoice' : 'estimate'} for your ${vehName(j.vehicleId)}:\n` +
     (j.lines || []).map(l => `- ${l.desc}: ${money((+l.qty || 0) * (+l.price || 0))}`).join('\n') +
     `\nTax: ${money(t.tax)}\nTotal: ${money(t.total)}` + (j.invoiceNo && t.paid ? `\nPaid: ${money(t.paid)}\nBalance: ${money(t.balance)}` : '') +
-    (j.invoiceNo ? '' : `\nReply YES to approve and we'll get you on the schedule.`) + `\n${st.phone}`;
+    (j.invoiceNo ? (t.balance > 0 && payLinks(t.balance).length ? '\nPay here:\n' + payLinks(t.balance).map(x => `${x[0]}: ${x[1]}`).join('\n') : '') : `\nReply YES to approve and we'll get you on the schedule.`) + `\n${st.phone}`;
 }
 function printDoc(j, kind) {
   const t = totals(j), st = S.settings, c = byId('customers', j.customerId) || {}, v = byId('vehicles', j.vehicleId) || {};
@@ -438,6 +478,7 @@ function printDoc(j, kind) {
    ${(j.lines || []).map(l => `<tr><td>${esc(l.desc)}${l.partNo ? ` <span style="color:#555">#${esc(l.partNo)}</span>` : ''}</td><td class="n">${esc(l.qty)}</td><td class="n">${money(l.price)}</td><td class="n">${money((+l.qty || 0) * (+l.price || 0))}</td></tr>`).join('')}</tbody></table>
    <div class="tt" style="margin-top:12px"><div><span>Labor</span><span>${money(t.labor)}</span></div><div><span>Parts</span><span>${money(t.parts)}</span></div>${t.fees ? `<div><span>Fees</span><span>${money(t.fees)}</span></div>` : ''}${t.supplies ? `<div><span>Shop supplies</span><span>${money(t.supplies)}</span></div>` : ''}<div><span>Sales tax</span><span>${money(t.tax)}</span></div><div class="g"><span>Total</span><span>${money(t.total)}</span></div>${isInv ? `<div><span>Paid</span><span>${money(t.paid)}</span></div><div class="g"><span>Balance due</span><span>${money(t.balance)}</span></div>` : ''}</div>
    ${j.recs ? `<p><b>Recommended:</b> ${esc(j.recs)}</p>` : ''}
+   ${isInv && t.balance > 0 && payLinks(t.balance).length ? `<p style="font-size:10pt"><b>Ways to pay:</b> ${payLinks(t.balance).map(x => esc(x[0]) + ' ' + esc(x[1])).join(' · ')}</p>` : ''}
    <p style="font-size:10pt;margin-top:18px">Labor is charged at an hourly rate. ${st.guarantee ? 'Guarantee: ' + esc(st.guarantee) : 'Guarantee: none stated.'}</p>
    <p style="font-size:10pt">${esc(st.terms)}</p>
    ${isInv ? '' : j.auth ? `<div style="margin-top:20px;font-size:10pt"><p>Customer choice: ${esc(j.auth.choice)}. Authorized ${money(j.auth.total)}. The shop will get approval before exceeding this estimate by $10 or 10%, whichever is greater, up to $50.</p><img src="${j.auth.sig}" alt="Signature" style="height:70px"><div style="border-top:1px solid #000;width:60%;padding-top:4px">${esc(j.auth.name)} · ${new Date(j.auth.at).toLocaleString()}</div></div>`
@@ -529,11 +570,14 @@ function overview(j) {
   <section class="panel"><div class="ph"><h2>${j.invoiceNo ? 'Invoice ' + j.invoiceNo : 'Estimate'}</h2>${pill(j.invoiceNo ? invStatus(j) : j.status === 'Canceled' ? 'Canceled' : 'Estimate')}</div>
    <div class="money"><div><span>Total</span><b>${money(t.total)}</b></div><div><span>Paid</span><b>${money(t.paid)}</b></div><div><span>Balance</span><b class="${t.balance > 0 ? 'owe' : 'ok'}">${money(t.balance)}</b></div></div>
    <p class="small muted">${(j.lines || []).length} line${(j.lines || []).length === 1 ? '' : 's'} · labor ${t.hours} hr · parts ${money(t.parts)}</p>
-   <div class="row"><button class="btn sm" data-act="printDoc" data-v="${j.invoiceNo ? 'Invoice' : 'Estimate'}">Print ${j.invoiceNo ? 'invoice' : 'estimate'}</button><button class="btn sm" data-act="textJob">Copy for text</button><button class="btn sm" data-act="jobTab" data-v="ticket">${j.invoiceNo ? 'Record payment' : 'Edit lines'}</button>${!j.invoiceNo && (j.lines || []).length ? `<button class="btn sm pri" data-act="invoice">Create invoice</button>` : ''}</div></section>
+   <div class="row"><button class="btn sm" data-act="printDoc" data-v="${j.invoiceNo ? 'Invoice' : 'Estimate'}">Print ${j.invoiceNo ? 'invoice' : 'estimate'}</button><button class="btn sm" data-act="textJob">Copy for text</button><button class="btn sm" data-act="jobTab" data-v="ticket">${j.invoiceNo ? 'Record payment' : 'Edit lines'}</button>${!j.invoiceNo && (j.lines || []).length ? `<button class="btn sm pri" data-act="invoice">Create invoice</button>` : ''}${j.invoiceNo && t.balance > 0 ? `<button class="btn sm pri" data-act="payReq">Copy payment request</button>` : ''}</div>
+   ${j.invoiceNo && t.balance > 0 && !payLinks(1).length ? `<p class="small muted" style="margin-bottom:0">Add your pay links (card, Cash App, Zelle) in <a href="#settings">Settings</a> to include them.</p>` : ''}</section>
   <section class="panel"><div class="ph"><h2>Signed estimate</h2>${j.auth ? pill('Signed') : ''}</div>
    ${j.auth ? `<img class="sig" src="${j.auth.sig}" alt="Signature of ${esc(j.auth.name)}"><p style="margin:6px 0"><b>${esc(j.auth.name)}</b> approved ${money(j.auth.total)}</p><p class="small muted">${new Date(j.auth.at).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })} · ${esc(j.auth.choice || '')}</p>
     <div class="row"><button class="btn sm" data-act="printDoc" data-v="Estimate">View signed estimate</button><button class="btn sm ghost" data-act="sign">Sign again</button></div>`
-    : `<p class="muted" style="margin-top:0">Hand the phone to the customer to review the estimate and sign before work starts.</p><button class="btn pri big" data-act="sign" ${(j.lines || []).length ? '' : 'disabled'}>Get customer signature</button>${(j.lines || []).length ? '' : '<p class="small muted">Add parts and labor first.</p>'}
+    : openSign(j) ? `<p style="margin-top:0"><b>Signing link sent</b> ${esc(new Date(openSign(j).created).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}. Waiting for ${esc(openSign(j).customer || 'the customer')} to sign. This updates on its own when they do.</p>
+      <div class="row"><button class="btn sm" data-act="copySign">Copy link again</button><button class="btn sm ghost danger" data-act="cancelSign">Cancel link</button><button class="btn sm ghost" data-act="sign">Sign in person instead</button></div>`
+    : `<p class="muted" style="margin-top:0">Have the customer sign on your phone, or text them a link to sign on theirs.</p><div class="row" style="flex-direction:column;align-items:stretch"><button class="btn pri big" data-act="sign" ${(j.lines || []).length ? '' : 'disabled'}>Sign on this phone</button><button class="btn big" data-act="sendSign" ${(j.lines || []).length && j.customerId ? '' : 'disabled'}>Text a signing link</button></div>${(j.lines || []).length ? '' : '<p class="small muted">Add parts and labor first.</p>'}
     ${j.approvedAt ? `<p class="small muted">Approved ${esc(fd(j.approvedAt))} by ${esc((j.approvedHow || 'phone').toLowerCase())}.</p>` : `<button class="btn sm ghost" data-act="approve" style="margin-top:8px">They approved by phone or text instead</button>`}`}</section>
   <section class="panel ov-photos"><div class="ph"><h2>Photos</h2><button class="btn sm" data-act="jobTab" data-v="track">All photos</button></div><div id="thumbs" class="thumbs"><p class="muted small">Loading…</p></div>
    <label class="btn sm cam" style="margin-top:10px">Take a photo<input type="file" accept="image/*" capture="environment" multiple data-ch="photo" hidden></label></section>
@@ -953,6 +997,17 @@ PAGES.settings = () => {
     ${field('nextRO', 'Next repair order #', s.nextRO, 'number')}${field('nextInv', 'Next invoice #', s.nextInv, 'number')}
     <p class="small muted full" style="margin:0">Duval County is 7.5% (6% state plus 1.5% county). Under Florida's rule, when you supply parts the whole repair charge, labor included, is taxable; labor-only work is not. Check with your accountant.</p>
     <div class="full"><button class="btn pri">Save</button></div></form></section>
+   <section class="panel"><h2>Getting paid</h2><p class="small muted" style="margin-top:0">These go into payment requests and printed invoices, with the amount filled in where the app allows it. Leave any blank to skip it.</p><form data-form="settings" class="form">
+    ${field('payCard', 'Card payment link (from Square or Stripe, set so the customer types the amount)', s.payCard, 'url', 'full placeholder="https://square.link/u/..."')}
+    ${field('cashtag', 'Cash App $cashtag', s.cashtag, 'text', 'placeholder="$AccufixAuto"')}${field('venmo', 'Venmo username', s.venmo, 'text', 'placeholder="@accufix"')}
+    ${field('paypal', 'PayPal.me name', s.paypal)}${field('zelle', 'Zelle (phone or email)', s.zelle)}
+    <div class="full"><button class="btn pri">Save</button></div></form></section>
+   <section class="panel"><h2>Phone alerts</h2>
+    ${TOPIC ? `<p style="margin-top:0">Get a notification the moment someone sends a request from the website or signs an estimate.</p>
+    <ol style="padding-left:20px;margin:0 0 12px"><li>Install the free <b>ntfy</b> app from the App Store or Google Play.</li><li>Tap <b>+</b> and subscribe to this topic:<div class="row" style="margin:6px 0"><code class="topic">${esc(TOPIC)}</code><button class="btn sm" data-act="copyTopic">Copy</button></div></li><li>Send a test below.</li></ol>
+    <div class="row"><button class="btn" data-act="testAlert">Send a test alert</button><button class="btn ghost" data-act="allowNotif">Also alert on this computer</button></div>
+    <p class="small muted">Alerts only say what kind of service was asked for, never the customer's name or number. Anyone who knows the topic name can see them, so share it only with your team.</p>`
+    : '<p class="muted">Add ACCUFIX_ALERT_TOPIC in firebase-config.js to turn on phone alerts.</p>'}</section>
    <section class="panel"><h2>Maintenance intervals</h2><p class="small muted" style="margin-top:0">Used for Reminders and each vehicle's Maintenance due. Typical values; the owner's manual wins. Leave miles or months at 0 to ignore it.</p>
     <form data-form="intervals"><div class="tw"><table><thead><tr><th>Item</th><th class="n">Miles</th><th class="n">Months</th></tr></thead><tbody>
     ${(s.intervals || []).map((iv, i) => `<tr><td>${esc(iv.name)}</td><td class="n"><input type="number" name="m${i}" value="${esc(iv.miles)}" style="width:100px" aria-label="${esc(iv.name)} miles"></td><td class="n"><input type="number" name="t${i}" value="${esc(iv.months)}" style="width:80px" aria-label="${esc(iv.name)} months"></td></tr>`).join('')}
@@ -1015,6 +1070,21 @@ const A = {
   jobTab(el) { ui.jobTab = el.dataset.v; render(true); scrollTo(0, 0); },
   sign() { signForm(byId('jobs', cur.job)); },
   more: moreMenu,
+  copyTopic() { copy(TOPIC); },
+  payReq() { copy(payText(byId('jobs', cur.job))); },
+  sendSign() {
+    const j = byId('jobs', cur.job), t = totals(j), st = S.settings, c = byId('customers', j.customerId) || {}, v = byId('vehicles', j.vehicleId) || {};
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(15)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 24);
+    const r = { id, jobId: j.id, status: 'open', created: Date.now(), expires: Date.now() + 14 * 864e5, ro: j.no, customer: (c.name || '').split(' ')[0], vehicle: vehName(j.vehicleId) + (v.trim ? ' ' + v.trim : ''), plate: v.plate || '', mileage: j.mileageIn || '', date: j.date || '', concern: j.complaint || '',
+      lines: (j.lines || []).map(l => [l.desc || '', r2((+l.qty || 0) * (+l.price || 0))]), tax: t.tax, total: t.total, biz: { name: st.bizName, phone: st.phone, fdacs: st.fdacs || '', guarantee: st.guarantee || '' } };
+    put('signreq', r); if (!db) { try { localStorage.setItem('accufix-sign-' + id, JSON.stringify(r)); } catch (e) { } }
+    copy(`Hi ${r.customer || 'there'}, here's your estimate from ${st.bizName} for your ${vehName(j.vehicleId)}: ${money(t.total)}. Please review and sign here: ${signUrl(id)}`);
+    render(true);
+  },
+  copySign() { const r = openSign(byId('jobs', cur.job)); if (r) copy(signUrl(r.id)); },
+  cancelSign() { const r = openSign(byId('jobs', cur.job)); if (r) { del('signreq', r.id); try { localStorage.removeItem('accufix-sign-' + r.id); } catch (e) { } render(true); } },
+  testAlert(el) { el.textContent = 'Sending…'; alertPush('Test alert', 'Accufix Auto alerts are working.').then(ok => { el.textContent = ok ? 'Sent. Check your phone.' : 'Could not send'; }); },
+  allowNotif(el) { try { Notification.requestPermission().then(p => { el.textContent = p === 'granted' ? 'Alerts on for this computer' : 'Blocked in this browser'; }); } catch (e) { el.textContent = 'Not supported here'; } },
   menuGo(el) { closeDrawer(); nav(el.dataset.v); },
   copyRun(el) {
     const st = el.dataset.st, src = el.dataset.src, list = runLines().filter(x => psOf(x.l) === st && (x.l.src || 'No supplier picked') === src);

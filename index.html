@@ -54,7 +54,7 @@ a{color:inherit}
   <div class="wrap">
     <a class="logo" href="#top" aria-label="Accufix Auto home"><span class="txt">ACCUFIX <i>AUTO</i></span></a>
     <nav class="links" aria-label="Sections"><a href="#services">Services</a><a href="#how">How it works</a><a href="#area">Area and hours</a><a href="#book">Request service</a><a href="admin/" class="staff">Staff login</a></nav>
-    <a class="navtel" href="tel:+19045550142">(904) 555-0142</a>
+    <a class="navtel" href="tel:+19043336070">(904) 333-6070</a>
   </div>
   <div class="check"></div>
 </header>
@@ -85,7 +85,7 @@ a{color:inherit}
     </div>
     <div class="acts">
       <a class="btn go" href="#book">Request service</a>
-      <a class="btn" href="tel:+19045550142">Call (904) 555-0142</a>
+      <a class="btn" href="tel:+19043336070">Call (904) 333-6070</a>
     </div>
   </div>
   <div class="scene" role="img" aria-label="A red Accufix Auto service van parked in a driveway beside a car with its hood open">
@@ -160,7 +160,6 @@ a{color:inherit}
   <div class="wrap">
     <div class="head"><h2>Three kinds of service</h2><p>Pick the one that fits when you request service. Not sure? Choose the closest and tell us what you're noticing.</p></div>
     <div class="groups" id="groups"></div>
-    <p class="note">Phone number, hours, service area and the service lists are sample text for this draft until the business confirms them.</p>
   </div>
 </section>
 
@@ -206,7 +205,7 @@ a{color:inherit}
       <h2>Where we go</h2>
       <p>Based in Jacksonville and covering most of the surrounding area. Outside the list? Ask anyway.</p>
       <ul class="towns" id="towns"></ul>
-      <p class="big"><a href="tel:+19045550142" style="text-decoration:none">(904) 555-0142</a></p>
+      <p class="big"><a href="tel:+19043336070" style="text-decoration:none">(904) 333-6070</a></p>
       <p>Prefer text? Send a photo of the damage, the warning light, or a video of the noise and we'll tell you what to expect.</p>
     </div>
     <div>
@@ -245,7 +244,7 @@ form .btn.go{border-color:var(--red);background:var(--red);color:#fff;width:100%
     <div>
       <h2>Request service</h2>
       <p>Tell us what kind of service you need, the vehicle, and where it's parked. We'll call you back with a price and a time.</p>
-      <p>Need it today? Calling is fastest: <a href="tel:+19045550142" style="white-space:nowrap">(904) 555-0142</a></p>
+      <p>Need it today? Calling is fastest: <a href="tel:+19043336070" style="white-space:nowrap">(904) 333-6070</a></p>
     </div>
     <form id="f" novalidate>
       <fieldset>
@@ -279,7 +278,7 @@ footer b{color:#fff;font:800 22px "Saira Condensed",sans-serif}
 <footer class="band">
   <div class="wrap">
     <div><b>Accufix Auto</b><br>Mobile automotive service, Jacksonville, Florida</div>
-    <div>(904) 555-0142<br>Mon to Fri 8 to 6, Sat 9 to 2</div>
+    <div>(904) 333-6070<br>Mon to Fri 8 to 6, Sat 9 to 2</div>
     <div>&copy; <span id="yr"></span> Accufix Auto LLC<br><a href="admin/" style="color:#9aa4ad">Staff login</a></div>
   </div>
 </footer>
@@ -311,7 +310,7 @@ const groups=[
 ];
 const towns=["Jacksonville","Southside","Arlington","Mandarin","Orange Park","Jacksonville Beach","Ponte Vedra","Middleburg"];
 const hrs={1:[8,18],2:[8,18],3:[8,18],4:[8,18],5:[8,18],6:[9,14]};
-const phoneText="(904) 555-0142";
+const phoneText="(904) 333-6070";
 // ---------------------------------------------------------------------
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -355,6 +354,7 @@ f.addEventListener('submit',async e=>{
   if(FB.apiKey){
     const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
     try{const db=await firestore();await db.collection('requests').add(req);
+      if(window.ACCUFIX_ALERT_TOPIC)fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:window.ACCUFIX_ALERT_TOPIC,title:'New service request',message:`${req.kind}: ${req.service}${req.date?' · wants '+req.date:''}. Open the admin to see who.`,tags:['wrench'],click:new URL('admin/',location.href).href})}).catch(()=>{});
       out.querySelector('#cp').hidden=true;txt.textContent=`Thanks, ${req.name.split(' ')[0]}. Your request is in. We'll call or text ${req.phone} with a price and a time.`;out.classList.add('on');f.querySelectorAll('input:not([type=radio]),textarea').forEach(x=>{if(x.id!=='dt')x.value=''});
     }catch(x){showText(asText+`\n\nWe couldn't send this online. Please text it to ${phoneText}.`)}
     btn.disabled=false;btn.textContent='Request service';return;

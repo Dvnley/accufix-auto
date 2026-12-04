@@ -11,6 +11,7 @@ It is one plain HTML page with no build step. Open `index.html` in a browser to 
 | `index.html` | The whole site: layout, styles and the small script |
 | `admin/` | The staff admin at `/admin`: requests, jobs, estimates, invoices, payments, schedule, customers, vehicles, parts, labor guide, trouble codes, reminders, reports, settings |
 | `firebase-config.js` | Firebase keys and the list of admin Google accounts. Empty = demo mode. |
+| `sign/` | The page customers open from a texted link to review and sign an estimate on their own phone |
 | `firestore.rules` | Database security rules to paste into Firebase |
 | `assets/` | Images. The header uses a text logo ("ACCUFIX AUTO") until a new logo is made. The old logo says "Auto Works", so it no longer matches the business name. |
 
@@ -23,7 +24,7 @@ Most content lives in one block near the bottom of `index.html`, between the `Ed
 - `hrs`: business hours. `1` is Monday and `6` is Saturday, and hours use a 24-hour clock, so `[8,18]` means 8 am to 6 pm. Leave a day out to show it as Closed.
 - `phoneText`: the number shown in a finished request.
 
-The phone number also appears in the page text and `tel:` links. Search for `555-0142` and replace every match.
+The phone number also appears in the page text and `tel:` links. Search for `333-6070` and replace every match.
 
 To swap in a logo image later, replace the `<span class="txt">` inside `<a class="logo">` with `<img src="assets/logo.png" alt="Accufix Auto">`.
 
@@ -38,6 +39,9 @@ What's in it:
 - **Work tracker:** phases that change with the job type (body, mechanical or maintenance) and with the job's own labor lines and trouble codes. Check steps off, add your own, and it moves the job to In progress and Done.
 - **Photos and notes:** take photos from the phone (parts as they come off, damage, receipts) and note where each goes, sorted by phase
 - **Signed estimate:** the customer signs on the phone. It records their Florida Motor Vehicle Repair Act choice (written estimate, a not-to-exceed amount, or none) and warns when a job runs past what they approved.
+- **Remote signing:** text the customer a link (good for 14 days). They review the estimate and sign on their own phone, and it lands on the job automatically.
+- **Pay links:** add your card link, Cash App, Venmo, PayPal or Zelle in Settings. "Copy payment request" texts the balance with links (amount filled in where the app allows) and printed invoices list them.
+- **Phone alerts:** new website requests and signed estimates send a push notification through the free ntfy app. Subscribe to the topic shown in Settings. Alerts never include customer names or numbers.
 - **Parts run:** every part on open jobs, from Need to order to Ordered, Ready for pickup and In the van, grouped by store, with a copy-for-the-counter list including VIN and engine
 - **Dashboard:** today's jobs, new requests, open jobs, unpaid invoices, money collected, job pipeline, low stock, vehicles due for service
 - **Requests:** everything sent from the website's Request service form, plus calls you log. One click makes a request into a job and creates the customer and vehicle.

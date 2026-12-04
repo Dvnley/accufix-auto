@@ -17,3 +17,7 @@ window.ACCUFIX_FIREBASE = {
 
 // Google accounts allowed into /admin. Put the same emails in firestore.rules.
 window.ACCUFIX_ADMINS = ['danley12345@gmail.com', 'masih1031@gmail.com'];
+
+// Phone alerts for new requests and signed estimates, through the free ntfy app (ntfy.sh).
+// Subscribe to this topic in the app. Alerts never include customer names or numbers.
+window.ACCUFIX_ALERT_TOPIC = 'accufix-alerts-f310d144b04d';
